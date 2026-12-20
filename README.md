@@ -17,13 +17,13 @@ hypotheses, listed below. Read each repository's README before relying on any of
 |---|---|---|---|
 | X25519MLKEM768 | [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) §4, TLS 1.3 NamedGroup 0x11EC | ML-KEM-768, X25519, SHA-3 | **Published** |
 | SecP384r1MLKEM1024 | RFC 10024 §4, NamedGroup 0x11ED | ML-KEM-1024, P-384 ECDH, SHA-3 | **Published** |
-| MLDSA65-ECDSA-P384-SHA512 | [RFC 10073](https://www.rfc-editor.org/rfc/rfc10073.html) composite signatures | ML-DSA-65, ECDSA P-384 with SHA-384, SHA-512 | Components in progress |
-| MLDSA87-ECDSA-P384-SHA512 | RFC 10073 | ML-DSA-87, ECDSA P-384 with SHA-384, SHA-512 | Components in progress |
+| MLDSA65-ECDSA-P384-SHA512 | [RFC 10073](https://www.rfc-editor.org/rfc/rfc10073.html) composite signatures | ML-DSA-65, ECDSA P-384 with SHA-384, SHA-512 | Components published; composite in progress |
+| MLDSA87-ECDSA-P384-SHA512 | RFC 10073 | ML-DSA-87, ECDSA P-384 with SHA-384, SHA-512 | Components published; composite in progress |
 | MLDSA87-Ed448-SHAKE256 | RFC 10073 | ML-DSA-87, Ed448, SHAKE256 | **Published** |
 
 ## The repositories
 
-Ten are published. ECDSA P-384, and with it the two ECDSA composite signatures, are in progress.
+Ten are published, ECDSA P-384 included. The two ECDSA composite signatures are in progress in rattle-composite-mldsa.
 
 | Repository | What | Ported from |
 |---|---|---|
@@ -32,7 +32,7 @@ Ten are published. ECDSA P-384, and with it the two ECDSA composite signatures, 
 | [rattle-x25519](https://github.com/mikekelly/rattle-x25519) | X25519 (RFC 7748) | HACL*'s Curve25519_51, as Cryspen's libcrux ships it |
 | [rattle-x25519mlkem768](https://github.com/mikekelly/rattle-x25519mlkem768) | The X25519MLKEM768 hybrid | Written here from RFC 10024 |
 | [rattle-sha2](https://github.com/mikekelly/rattle-sha2) | SHA-384, SHA-512 and their HMACs (FIPS 180-4, RFC 2104) | HACL*'s SHA-2 and HMAC, as libcrux ships them |
-| [rattle-p384](https://github.com/mikekelly/rattle-p384) | P-384 ECDH (SP 800-56A, SEC 1); ECDSA in progress | fiat-crypto's field; AUCurves' Rocq-extracted complete formulas |
+| [rattle-p384](https://github.com/mikekelly/rattle-p384) | P-384 ECDH (SP 800-56A, SEC 1) and ECDSA with SHA-384 (FIPS 186-5, RFC 6979 nonces, strict DER) | fiat-crypto's fields; AUCurves' Rocq-extracted complete formulas; ECDSA written here from the standards |
 | [rattle-secp384r1mlkem1024](https://github.com/mikekelly/rattle-secp384r1mlkem1024) | The SecP384r1MLKEM1024 hybrid | Written here from RFC 10024 |
 | [rattle-ed448](https://github.com/mikekelly/rattle-ed448) | Ed448 (RFC 8032 §5.2) | fiat-crypto's field; the rest written here from RFC 8032 |
 | [rattle-mldsa](https://github.com/mikekelly/rattle-mldsa) | ML-DSA-65 and ML-DSA-87 (FIPS 204) | libcrux-ml-dsa 0.0.13, portable |
@@ -47,7 +47,7 @@ graph LR
   x25519[rattle-x25519] --> x768
   mlkem --> s1024[rattle-secp384r1mlkem1024]
   p384[rattle-p384] --> s1024
-  sha2[rattle-sha2] -.-> p384
+  sha2[rattle-sha2] --> p384
   mldsa --> comp[rattle-composite-mldsa]
   ed448 --> comp
   sha3 --> comp
@@ -94,6 +94,11 @@ Each README has the full claims table, which is authoritative where this summary
     specification of the code's projective formulas.
   - Given `RcbLaws`: equality with the affine specification.
   - Given `GroupLaws`: reading its window method as SEC 1's dQ.
+  - ECDSA: `sign`, `verify` and `verify_der` compute a code-level specification for every
+    input, and, given `RcbLaws`, an affine specification of FIPS 186-5 with RFC 6979's
+    deterministic nonces (HMAC-SHA-384 from rattle-sha2) and strict DER. Reading that
+    specification as the standards also assumes p and n prime (inversion by Fermat). The
+    README lists eight disclosed departures, such as at most four nonce candidates.
 - **rattle-ed448.**
   - Proved, for every input: `public_key`, `sign` and `verify` compute a projective, lane-level
     specification.

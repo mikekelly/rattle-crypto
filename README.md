@@ -136,13 +136,18 @@ Rattle with its own TLS 1.3, uses these libraries to serve HTTPS with post-quant
 and certificates: [mikekelly/ratgnix, branch `pq-tls`](https://github.com/mikekelly/ratgnix/tree/pq-tls).
 
 - Key exchange: X25519MLKEM768 or SecP384r1MLKEM1024, through rattle-x25519mlkem768 and
-  rattle-secp384r1mlkem1024, with X25519 as the fallback.
+  rattle-secp384r1mlkem1024, with X25519 as the fallback, over TCP and over QUIC/HTTP/3.
 - Certificates: ML-DSA-65 or ML-DSA-87 chains, with CertificateVerify signed by rattle-mldsa.
 - Stock curl 8.18 and `openssl s_client` from OpenSSL 3.5.5 connect, verify the chain and get
-  HTTP 200 over HTTP/1.1 and HTTP/2. `tools/pq-demo.sh` reproduces this on 127.0.0.1.
+  HTTP 200 over HTTP/1.1 and HTTP/2; OpenSSL's own QUIC client (`s_client -quic`) completes
+  the HTTP/3 handshake with both hybrids and both ML-DSA levels. `tools/pq-demo.sh` reproduces
+  this on 127.0.0.1.
+- Over QUIC, an ML-DSA certificate flight is larger than the 3× budget a server may send before
+  the client's address is validated (RFC 9000 §8.1), so it costs one extra round trip (two for
+  the longest chains), measured; the handshake stays within RFC 9002's congestion window.
 - ratgnix's whole-program build still proves its own guarantees, and the libraries' contracts
-  hold at every call. The handshake logic itself is tested, not proved. QUIC stays classical.
-  Browsers don't yet accept ML-DSA certificates.
+  hold at every call. The handshake logic itself is tested, not proved. Browsers don't yet
+  accept ML-DSA certificates.
 
 ## What "proved" means here
 

@@ -17,13 +17,13 @@ hypotheses, listed below. Read each repository's README before relying on any of
 |---|---|---|---|
 | X25519MLKEM768 | [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) §4, TLS 1.3 NamedGroup 0x11EC | ML-KEM-768, X25519, SHA-3 | **Published** |
 | SecP384r1MLKEM1024 | RFC 10024 §4, NamedGroup 0x11ED | ML-KEM-1024, P-384 ECDH, SHA-3 | **Published** |
-| MLDSA65-ECDSA-P384-SHA512 | [RFC 10073](https://www.rfc-editor.org/rfc/rfc10073.html) composite signatures | ML-DSA-65, ECDSA P-384 with SHA-384, SHA-512 | Components published; composite in progress |
-| MLDSA87-ECDSA-P384-SHA512 | RFC 10073 | ML-DSA-87, ECDSA P-384 with SHA-384, SHA-512 | Components published; composite in progress |
+| MLDSA65-ECDSA-P384-SHA512 | [RFC 10073](https://www.rfc-editor.org/rfc/rfc10073.html) composite signatures | ML-DSA-65, ECDSA P-384 with SHA-384, SHA-512 | **Published** |
+| MLDSA87-ECDSA-P384-SHA512 | RFC 10073 | ML-DSA-87, ECDSA P-384 with SHA-384, SHA-512 | **Published** |
 | MLDSA87-Ed448-SHAKE256 | RFC 10073 | ML-DSA-87, Ed448, SHAKE256 | **Published** |
 
 ## The repositories
 
-Ten are published, ECDSA P-384 included. The two ECDSA composite signatures are in progress in rattle-composite-mldsa.
+All ten are published, and every target above is implemented.
 
 | Repository | What | Ported from |
 |---|---|---|
@@ -36,7 +36,7 @@ Ten are published, ECDSA P-384 included. The two ECDSA composite signatures are 
 | [rattle-secp384r1mlkem1024](https://github.com/mikekelly/rattle-secp384r1mlkem1024) | The SecP384r1MLKEM1024 hybrid | Written here from RFC 10024 |
 | [rattle-ed448](https://github.com/mikekelly/rattle-ed448) | Ed448 (RFC 8032 §5.2) | fiat-crypto's field; the rest written here from RFC 8032 |
 | [rattle-mldsa](https://github.com/mikekelly/rattle-mldsa) | ML-DSA-65 and ML-DSA-87 (FIPS 204) | libcrux-ml-dsa 0.0.13, portable |
-| [rattle-composite-mldsa](https://github.com/mikekelly/rattle-composite-mldsa) | Composite ML-DSA signatures (RFC 10073): MLDSA87-Ed448-SHAKE256; the ECDSA-P384 variants next | Written here from RFC 10073 |
+| [rattle-composite-mldsa](https://github.com/mikekelly/rattle-composite-mldsa) | Composite ML-DSA signatures (RFC 10073): MLDSA65-ECDSA-P384-SHA512, MLDSA87-ECDSA-P384-SHA512 and MLDSA87-Ed448-SHAKE256 | Written here from RFC 10073 |
 
 ```mermaid
 graph LR
@@ -51,11 +51,11 @@ graph LR
   mldsa --> comp[rattle-composite-mldsa]
   ed448 --> comp
   sha3 --> comp
-  p384 -.-> comp
-  sha2 -.-> comp
+  p384 --> comp
+  sha2 --> comp
 ```
 
-Dashed edges are in progress. Sibling repositories are pinned to published commits. Rattle
+Sibling repositories are pinned to published commits. Rattle
 itself is a local checkout at the revision that each README gives.
 
 ### What each one proves, in brief
@@ -118,14 +118,16 @@ Each README has the full claims table, which is authoritative where this summary
     agreement with OpenSSL 3.5, deterministic and hedged signatures included.
   - No panic or overflow anywhere. Termination is not proved for the rejection samplers and
     their callers, signing among them.
-- **rattle-composite-mldsa** (MLDSA87-Ed448-SHAKE256 so far).
-  - Proved: the message representative M′ (prefix, label, context length, context, SHAKE256-64
-    pre-hash) and the key and signature layouts. The Ed448 half equals rattle-ed448's
-    projective specification, and, given `EdwardsLaws`, its RFC 8032 specification.
+- **rattle-composite-mldsa** (all three algorithms).
+  - Proved: the message representative M′ (prefix, label, context length, context, and the
+    SHA-512 or SHAKE256-64 pre-hash) and the key and signature layouts, including the
+    variable-length DER ECDSA half and the RFC's 64-octet ECPrivateKey encoding. The
+    classical halves equal rattle-ed448's and rattle-p384's code-level specifications, and,
+    given `EdwardsLaws` or `RcbLaws`, their RFC 8032 and FIPS 186-5 specifications.
   - Tested only: the ML-DSA half (rattle-mldsa has no top-level functional contract), so a
     verifier that ignored ML-DSA's verdict would pass the proofs; the tests catch it. Checked
-    on RFC 10073's Appendix E vectors and byte for byte against a composite built from
-    OpenSSL 3.5's ML-DSA-87 and Ed448.
+    on RFC 10073's Appendix E vectors for all three algorithms, and byte for byte against
+    composites built from OpenSSL 3.5's ML-DSA, Ed448 and deterministic ECDSA.
 
 ## What "proved" means here
 

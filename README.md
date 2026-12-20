@@ -60,9 +60,10 @@ itself is a local checkout at the revision that each README gives.
 
 Each README has the full claims table, which is authoritative where this summary is shorter.
 
-- **rattle-sha3.**
-  - Proved: Keccak-f[1600] is FIPS 202's KECCAK-f on every state, and both libraries are total.
-  - Tested only: the sponge and the one-shot hashes. Their functional proof is in progress.
+- **rattle-sha3.** Proved for every input: Keccak-f[1600] is FIPS 202's KECCAK-f on every
+  state; the six one-shot functions (SHA3-224/256/384/512, SHAKE128/256) equal an AnTT
+  transliteration of FIPS 202; and the streaming sponge (`append`, `extract`, `reset`) has
+  functional contracts against it. Both libraries are total.
 - **rattle-mlkem.**
   - Proved: 28 kernels meet contracts against an AnTT twin of FIPS 203, some up to an explicit
     Montgomery factor. They cover arithmetic, the NTT, CBD sampling, the codecs and the linear
@@ -215,8 +216,8 @@ The same steps for every repository:
   - `EdwardsLaws`: RFC 8032's projective formulas compute Ed448's affine group law, completely,
     in range.
   - `ShakeLanes`: Ed448's own lane-level sponge gives FIPS 202's SHAKE256 with 114 octets of
-    output, on every byte string. We plan to replace that sponge with rattle-sha3's once its
-    proof lands, which would remove this hypothesis.
+    output, on every byte string. rattle-sha3's sponge is now proved, and switching Ed448 to it,
+    which removes this hypothesis, is in progress.
 
   Some readings of the specifications also rest on unproved group-order facts. Examples are
   [r]B = [r mod L]B in Ed448, and nG = O in P-384, which is checked by evaluation. Each README
@@ -242,8 +243,8 @@ The interesting results are in the gaps:
   and Ed448.
 - **Upstream verification that is partial.** Ours is partial too (ML-DSA).
 - **Upstream verification that is complete but was not fully re-proved in the time.** The
-  remainder is tested, and marked as tested only (the top level of ML-KEM, and the SHA-3
-  sponge).
+  remainder is tested, and marked as tested only (the top level of ML-KEM). The SHA-3 sponge
+  was in this group until it was proved later the same day.
 
 Issues and corrections are welcome on the individual repositories.
 

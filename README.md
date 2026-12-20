@@ -129,6 +129,21 @@ Each README has the full claims table, which is authoritative where this summary
     on RFC 10073's Appendix E vectors for all three algorithms, and byte for byte against
     composites built from OpenSSL 3.5's ML-DSA, Ed448 and deterministic ECDSA.
 
+## Post-quantum TLS in a Rattle server
+
+A fork of [ratgnix](https://github.com/mikolalysenko/ratgnix), an nginx-like reverse proxy written in
+Rattle with its own TLS 1.3, uses these libraries to serve HTTPS with post-quantum key exchange
+and certificates: [mikekelly/ratgnix, branch `pq-tls`](https://github.com/mikekelly/ratgnix/tree/pq-tls).
+
+- Key exchange: X25519MLKEM768 or SecP384r1MLKEM1024, through rattle-x25519mlkem768 and
+  rattle-secp384r1mlkem1024, with X25519 as the fallback.
+- Certificates: ML-DSA-65 or ML-DSA-87 chains, with CertificateVerify signed by rattle-mldsa.
+- Stock curl 8.18 and `openssl s_client` from OpenSSL 3.5.5 connect, verify the chain and get
+  HTTP 200 over HTTP/1.1 and HTTP/2. `tools/pq-demo.sh` reproduces this on 127.0.0.1.
+- ratgnix's whole-program build still proves its own guarantees, and the libraries' contracts
+  hold at every call. The handshake logic itself is tested, not proved. QUIC stays classical.
+  Browsers don't yet accept ML-DSA certificates.
+
 ## What "proved" means here
 
 Rattle is a verified Rust-like language. Contracts are written in AnTT, a proof assistant, and

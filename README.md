@@ -95,8 +95,8 @@ Each README has the full claims table, which is authoritative where this summary
 - **rattle-ed448.**
   - Proved, for every input: `public_key`, `sign` and `verify` compute a projective, lane-level
     specification.
-  - Given `EdwardsLaws` and `ShakeLanes`: equality with an affine, bit-string specification of
-    RFC 8032.
+  - Given `EdwardsLaws`: equality with an affine specification of RFC 8032. Hashing is
+    rattle-sha3's proved SHAKE256, so no hypothesis about the hash remains.
 - **rattle-mldsa.**
   - Proved against an AnTT twin of FIPS 204, under stated preconditions:
     - modular arithmetic, and rounding and UseHint coefficient by coefficient;
@@ -215,9 +215,6 @@ The same steps for every repository:
   - `GroupLaws`: closure and associativity of P-384's affine addition.
   - `EdwardsLaws`: RFC 8032's projective formulas compute Ed448's affine group law, completely,
     in range.
-  - `ShakeLanes`: Ed448's own lane-level sponge gives FIPS 202's SHAKE256 with 114 octets of
-    output, on every byte string. rattle-sha3's sponge is now proved, and switching Ed448 to it,
-    which removes this hypothesis, is in progress.
 
   Some readings of the specifications also rest on unproved group-order facts. Examples are
   [r]B = [r mod L]B in Ed448, and nG = O in P-384, which is checked by evaluation. Each README

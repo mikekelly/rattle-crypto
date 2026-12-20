@@ -23,8 +23,7 @@ hypotheses, listed below. Read each repository's README before relying on any of
 
 ## The repositories
 
-Eight are published. ML-DSA is under independent review. ECDSA P-384 and the composite
-signatures are in progress.
+Nine are published. ECDSA P-384 and the composite signatures are in progress.
 
 | Repository | What | Ported from |
 |---|---|---|
@@ -36,7 +35,7 @@ signatures are in progress.
 | [rattle-p384](https://github.com/mikekelly/rattle-p384) | P-384 ECDH (SP 800-56A, SEC 1); ECDSA in progress | fiat-crypto's field; AUCurves' Rocq-extracted complete formulas |
 | [rattle-secp384r1mlkem1024](https://github.com/mikekelly/rattle-secp384r1mlkem1024) | The SecP384r1MLKEM1024 hybrid | Written here from RFC 10024 |
 | [rattle-ed448](https://github.com/mikekelly/rattle-ed448) | Ed448 (RFC 8032 §5.2) | fiat-crypto's field; the rest written here from RFC 8032 |
-| rattle-mldsa (not yet published) | ML-DSA-65 and ML-DSA-87 (FIPS 204) | libcrux-ml-dsa 0.0.13, portable |
+| [rattle-mldsa](https://github.com/mikekelly/rattle-mldsa) | ML-DSA-65 and ML-DSA-87 (FIPS 204) | libcrux-ml-dsa 0.0.13, portable |
 
 ```mermaid
 graph LR
@@ -104,8 +103,11 @@ Each README has the full claims table, which is authoritative where this summary
     - Montgomery-scaled pointwise products in the NTT domain;
     - pkEncode, and the decoding of t1, s1 and s2;
     - the signature encoder and decoder, hints included.
+  - The range check on a signing key's s1 and s2 accepts exactly the keys in range; that
+    `sign` refuses a key exactly when it fails is reviewed and tested.
   - Tested only: both transforms, the matrix products, MakeHint, the samplers, the complete
-    signing-key codecs, and key generation, signing and verification as wholes.
+    signing-key codecs, and key generation, signing and verification as wholes. Byte-for-byte
+    agreement with OpenSSL 3.5, deterministic and hedged signatures included.
   - No panic or overflow anywhere. Termination is not proved for the rejection samplers and
     their callers, signing among them.
 

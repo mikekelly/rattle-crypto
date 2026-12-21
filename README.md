@@ -1,9 +1,10 @@
 # rattle-crypto
 
-An attempt to build, in [Rattle](https://github.com/anthropics/rattle), every building block of
-today's post-quantum hybrid cryptography for TLS and X.509: the two hybrid key exchanges of
-RFC 10024 and three composite ML-DSA signatures of RFC 10073, with the hashes, curves, ML-KEM and
-ML-DSA they need. Rattle is a Rust dialect whose programs carry machine-checked proofs, checked by
+An attempt to build, in [Rattle](https://github.com/anthropics/rattle), the building blocks of
+today's post-quantum hybrid cryptography for TLS and X.509: two of the three hybrid key exchanges
+of RFC 10024 (X25519MLKEM768 and SecP384r1MLKEM1024; the third, SecP256r1MLKEM768, is not done)
+and three composite ML-DSA signatures of RFC 10073, with the hashes, curves, ML-KEM and ML-DSA
+they need. Rattle is a Rust dialect whose programs carry machine-checked proofs, checked by
 its proof assistant AnTT.
 
 Each primitive gets its own small repository, with machine-checked proofs where we could get them,
@@ -33,8 +34,9 @@ README before relying on any of it.
   checks and several codecs proved under stated preconditions; the transforms, samplers and
   whole operations tested only).
 - **The hybrids and composites** prove their layouts and their classical halves (with the P-384
-  and Ed448 hypotheses where those curves are used); the hybrids also prove the zeroing of
-  outputs on failure. That the ML-KEM or ML-DSA half is computed and used correctly is tested
+  and Ed448 hypotheses where those curves are used). The hybrids also prove that a failure
+  leaves their outputs all zero, and the composite that a failure leaves its signature all zero.
+  That the ML-KEM or ML-DSA half is computed and used correctly is tested
   only.
 - **Interoperation:** differential tests run against OpenSSL 3.5 (Python's hashlib for the
   hashes), byte for byte where both sides are deterministic, alongside NIST ACVP and CAVP

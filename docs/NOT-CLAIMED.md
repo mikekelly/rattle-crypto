@@ -3,8 +3,9 @@
 [Back to the index](../README.md)
 
 - **Constant-time execution.** No repository proves it. Many arithmetic kernels keep the
-  branch-free shape of their verified source. Each PORTING.md lists the known exceptions, such
-  as these:
+  branch-free shape of their verified source. Each primitive repository's `docs/PORTING.md`
+  lists the known exceptions; the two hybrids and the composite, which are written from their
+  RFCs and port nothing, describe their own code in `docs/USAGE.md`. Examples:
   - the import of a malformed ML-KEM decapsulation key;
   - P-384's checks of a secret's validity;
   - ML-DSA's rejection sampling and hint processing.
@@ -12,7 +13,12 @@
   Machine code was inspected only selectively, and no secret-tracking tool such as Valgrind was
   run.
 - **Erasure of secrets.** No repository guarantees it. The libraries leave copies of secrets on
-  the stack, and do not wipe the caller's buffers.
+  the stack. Where code does wipe, the wipes are ordinary stores that nothing proves to survive
+  compilation: rattle-sha3 and rattle-mlkem keep SymCrypt's wipes as such loops, and rattle-ed448
+  has rattle-sha3 wipe the Keccak state of its two hashes. Several functions are proved to leave
+  their outputs all zero when they fail (the hybrids' outputs, the composite's signature,
+  rattle-x25519's and rattle-p384's ECDH, and signing in rattle-p384 and rattle-ed448); that is
+  a statement about the outputs, not an erasure of secrets.
 - **FIPS validation or module compliance.** These are components for building a module, not a
   module:
   - ML-KEM exposes FIPS 203's deterministic internal operations, with §7's input checks.

@@ -30,8 +30,9 @@ defined in [What "proved" means](PROVED.md), and the hypotheses are stated in
     exchange succeeds, and that both sides agree.
   - Termination of the exchange functions is not proved, as for ML-KEM.
   - For SecP384r1MLKEM1024, the P-384 halves carry rattle-p384's hypotheses.
-- **rattle-sha2.** Proved for every input: every public function, streaming included with its
-  2^64 − 1-byte limit, meets an AnTT transliteration of HACL*'s F* specification. That
+- **rattle-sha2.** Proved: every public function meets an AnTT transliteration of HACL*'s F*
+  specification, one-shot SHA-256 for inputs of at most 2^61 − 1 bytes, and SHA-384/512 for
+  every input, streaming included with its 2^64 − 1-byte limit. That
   specification is extended from F*'s HMAC key lengths to all of them. Its message schedule is
   proved to be FIPS 180-4's.
 - **rattle-p384.**
@@ -43,7 +44,8 @@ defined in [What "proved" means](PROVED.md), and the hypotheses are stated in
     input, and, given `RcbLaws`, an affine specification of FIPS 186-5 with RFC 6979's
     deterministic nonces (HMAC-SHA-384 from rattle-sha2) and strict DER. Reading that
     specification as the standards also assumes p and n prime (inversion by Fermat). The
-    README lists eight disclosed departures, such as at most four nonce candidates.
+    spec review lists eight disclosed ECDSA departures (and six for the curve and ECDH), such as
+    at most four nonce candidates.
 - **rattle-ed448.**
   - Proved, for every input: `public_key`, `sign` and `verify` compute a projective, lane-level
     specification.

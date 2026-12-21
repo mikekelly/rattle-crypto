@@ -102,7 +102,7 @@ All ten are published, and every target above is implemented.
 | [rattle-mlkem](https://github.com/mikekelly/rattle-mlkem) | ML-KEM-768 and ML-KEM-1024 (FIPS 203) | SymCrypt's Lean-verified Rust |
 | [rattle-x25519](https://github.com/mikekelly/rattle-x25519) | X25519 (RFC 7748) | HACL*'s Curve25519_51, as Cryspen's libcrux ships it |
 | [rattle-x25519mlkem768](https://github.com/mikekelly/rattle-x25519mlkem768) | The X25519MLKEM768 hybrid | Written here from RFC 10024 |
-| [rattle-sha2](https://github.com/mikekelly/rattle-sha2) | SHA-256 (one-shot), SHA-384, SHA-512 and their HMACs (FIPS 180-4, RFC 2104) | HACL*'s SHA-2 and HMAC, as libcrux ships them |
+| [rattle-sha2](https://github.com/mikekelly/rattle-sha2) | SHA-256 (one-shot), SHA-384 and SHA-512, and HMAC-SHA-384/512 (FIPS 180-4, RFC 2104) | HACL*'s SHA-2 and HMAC, as libcrux ships them |
 | [rattle-p384](https://github.com/mikekelly/rattle-p384) | P-384 ECDH (SP 800-56A, SEC 1) and ECDSA with SHA-384 (FIPS 186-5, RFC 6979 nonces, strict DER) | fiat-crypto's fields; AUCurves' Rocq-extracted complete formulas; ECDSA written here from the standards |
 | [rattle-secp384r1mlkem1024](https://github.com/mikekelly/rattle-secp384r1mlkem1024) | The SecP384r1MLKEM1024 hybrid | Written here from RFC 10024 |
 | [rattle-ed448](https://github.com/mikekelly/rattle-ed448) | Ed448 (RFC 8032 §5.2) | fiat-crypto's field; the rest written here from RFC 8032 |
@@ -177,8 +177,9 @@ It is split into reusable repositories, each with its own claims table and revie
   and acceptance rules; HTTP/1.1 framing and engines.
 - Not proved: the end-to-end composition is a reviewed paper argument, conditional on three
   named open refinements (the concrete TLS connection's history, the association of application
-  bytes with HTTP requests, and preservation of the launch-selected policy), and several
-  end-to-end implications are tested only. Each repository's README says exactly which.
+  bytes with HTTP requests, and preservation of the launch-selected policy); the association
+  of an order's account with the enrolling client's key is open; and several end-to-end
+  implications are tested only. Each repository's README says exactly which.
 
 ## What "proved" means here
 

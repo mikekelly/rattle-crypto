@@ -130,8 +130,15 @@ graph LR
   sha2 --> comp
 ```
 
-Sibling repositories are pinned to published commits. Rattle
-itself is a local checkout at the revision that each README gives.
+Sibling repositories are pinned to published commits, not always to their siblings' latest:
+each repository builds against the commits that its own `MODULE.bazel` names, and its results
+rest on what those commits establish. As published on 21 December 2026, rattle-mldsa,
+rattle-mlkem, rattle-x25519mlkem768 and rattle-secp384r1mlkem1024 pin rattle-sha3 at `4a6ba8d`,
+from before the sponge proof described [above](#at-a-glance). At that commit Keccak-f is proved,
+but the sponge and the one-shot SHA-3 and SHAKE functions are tested only, with no functional
+contract. rattle-ed448 and rattle-composite-mldsa pin `74185fa`, which has the proof; the
+composite's build also gives it to rattle-mldsa, since a root module's pins decide the whole
+graph. Rattle itself is a local checkout at the revision that each README gives.
 
 [What each repository proves, in brief](docs/CLAIMS.md) summarises the claims of all ten. Each
 README has the full claims table, which is authoritative where that summary is shorter.

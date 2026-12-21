@@ -21,8 +21,10 @@ README before relying on any of it.
 - **All five targets are implemented and published**, in ten repositories, each ported from
   verified code where it exists (SymCrypt, HACL* via libcrux, fiat-crypto, AUCurves) and
   otherwise written from the standard.
-- **Proved end to end, for every input:** SHA-3 and SHAKE, X25519, and SHA-2 with its HMACs,
-  each against an AnTT transliteration of its specification.
+- **Proved end to end**, each against an AnTT transliteration of its specification: SHA-3 and
+  SHAKE, X25519, and SHA-384, SHA-512, HMAC-SHA-384 and HMAC-SHA-512, for every input; and
+  one-shot SHA-256, for every input of at most 2^61 − 1 bytes. Streaming SHA-256 and
+  HMAC-SHA-256 are not ported.
 - **Proved, given a named hypothesis:** P-384 ECDH and ECDSA (`RcbLaws`, `GroupLaws`) and Ed448
   (`EdwardsLaws`). The code is proved to compute a code-level specification for every input; the
   hypotheses are the elliptic-curve group laws, which are stated in AnTT and not proved.

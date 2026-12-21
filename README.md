@@ -7,6 +7,16 @@ and three composite ML-DSA signatures of RFC 10073, with the hashes, curves, ML-
 they need. Rattle is a Rust dialect whose programs carry machine-checked proofs, checked by
 its proof assistant AnTT.
 
+**Update, 21 December 2026 (later the same day).** Since this index was written, on each
+repository's `main`: rattle-mlkem proves key generation, encapsulation and decapsulation as
+wholes against its FIPS 203 twin, and both hybrids state their exchanges in those terms;
+rattle-p384 proves `RcbLaws` and `GroupLaws`, that p and n are prime, and that G has order n;
+rattle-ed448 proves `EdwardsLaws`, associativity and that B has order L; rattle-composite-mldsa
+states its classical halves without those hypotheses; rattle-mldsa proves its hash wrappers,
+both transforms and the samplers Verify uses, while Verify, KeyGen and Sign as wholes are still
+tested only. The summaries below have not yet been revised and describe the earlier state; each
+repository's `docs/CLAIMS.md` is current.
+
 Each primitive gets its own small repository, with machine-checked proofs where we could get them,
 standard conformance and differential tests everywhere, and a claims table (`docs/CLAIMS.md`,
 summarised in its README) that says exactly which claims are proved and which are only tested.

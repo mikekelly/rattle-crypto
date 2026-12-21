@@ -191,7 +191,8 @@ It is split into reusable repositories, each with its own claims table and revie
   named open refinements (the concrete TLS connection's history, the association of application
   bytes with HTTP requests, and preservation of the launch-selected policy); the association
   of an order's account with the enrolling client's key is open; and several end-to-end
-  implications are tested only. Each repository's README says exactly which.
+  implications are tested only. rattle-http's `docs/THEOREM.md` and each repository's
+  `docs/CLAIMS.md` say exactly which.
 
 ## What "proved" means here
 

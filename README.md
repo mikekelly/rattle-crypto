@@ -7,7 +7,7 @@ differential tests everywhere, and a README that says exactly which claims are p
 are only tested. This repository holds no code. It is the index, and an account of what was
 attempted and how.
 
-**Status, 20 December 2026: research code.** Nothing here has had a human cryptographic audit,
+**Status, 21 December 2026: research code.** Nothing here has had a human cryptographic audit,
 and constant-time execution is not proved anywhere. Several proofs rest on stated, unproved
 hypotheses, listed below. Read each repository's README before relying on any of it.
 
@@ -31,7 +31,7 @@ All ten are published, and every target above is implemented.
 | [rattle-mlkem](https://github.com/mikekelly/rattle-mlkem) | ML-KEM-768 and ML-KEM-1024 (FIPS 203) | SymCrypt's Lean-verified Rust |
 | [rattle-x25519](https://github.com/mikekelly/rattle-x25519) | X25519 (RFC 7748) | HACL*'s Curve25519_51, as Cryspen's libcrux ships it |
 | [rattle-x25519mlkem768](https://github.com/mikekelly/rattle-x25519mlkem768) | The X25519MLKEM768 hybrid | Written here from RFC 10024 |
-| [rattle-sha2](https://github.com/mikekelly/rattle-sha2) | SHA-384, SHA-512 and their HMACs (FIPS 180-4, RFC 2104) | HACL*'s SHA-2 and HMAC, as libcrux ships them |
+| [rattle-sha2](https://github.com/mikekelly/rattle-sha2) | SHA-256 (one-shot), SHA-384, SHA-512 and their HMACs (FIPS 180-4, RFC 2104) | HACL*'s SHA-2 and HMAC, as libcrux ships them |
 | [rattle-p384](https://github.com/mikekelly/rattle-p384) | P-384 ECDH (SP 800-56A, SEC 1) and ECDSA with SHA-384 (FIPS 186-5, RFC 6979 nonces, strict DER) | fiat-crypto's fields; AUCurves' Rocq-extracted complete formulas; ECDSA written here from the standards |
 | [rattle-secp384r1mlkem1024](https://github.com/mikekelly/rattle-secp384r1mlkem1024) | The SecP384r1MLKEM1024 hybrid | Written here from RFC 10024 |
 | [rattle-ed448](https://github.com/mikekelly/rattle-ed448) | Ed448 (RFC 8032 §5.2) | fiat-crypto's field; the rest written here from RFC 8032 |
@@ -148,6 +148,34 @@ and certificates: [mikekelly/ratgnix, branch `pq-tls`](https://github.com/mikeke
 - ratgnix's whole-program build still proves its own guarantees, and the libraries' contracts
   hold at every call. The handshake logic itself is tested, not proved. Browsers don't yet
   accept ML-DSA certificates.
+
+## A post-quantum ACME CA built from proved parts
+
+A second programme built a tracer bullet on these libraries: an ephemeral ACME CA that issues an
+ML-DSA-65 certificate over post-quantum TLS 1.3, and a second HTTPS server that serves with it.
+It is split into reusable repositories, each with its own claims table and review record.
+
+| Repository | What |
+|---|---|
+| [rattle-http](https://github.com/mikekelly/rattle-http) | The programme index: frozen profile, interfaces, the composition theorem and its assumption ledger, change rulings and reviews; and the shared crate that logs every ML-DSA sign and verify per operation |
+| [rattle-pki](https://github.com/mikekelly/rattle-pki) | Strict DER, X.509 path validation, PKCS#10 checks and ML-DSA-87/65 certificate issuance |
+| [rattle-jose](https://github.com/mikekelly/rattle-jose) | ML-DSA-65 JWS verification and signing (RFC 9964), bounded JSON, base64url and PEM |
+| [rattle-tls](https://github.com/mikekelly/rattle-tls) | A TLS 1.3 client and server for one profile: X25519MLKEM768, ML-DSA certificates, AES-256-GCM |
+| [rattle-http1](https://github.com/mikekelly/rattle-http1) | HTTP/1.1 parsing, serialization and sans-IO client and server engines for a bounded profile |
+| [rattle-cat](https://github.com/mikekelly/rattle-cat) | The ACME state machine, the CA and enrolment drivers, and the acceptance launcher that checks each run's evidence |
+
+- Three end-to-end runs pass on 127.0.0.1: issuance, a policy denial, and recovery from a
+  dropped finalize reply. A launcher builds the drivers itself, binds every dependency's pinned
+  commit and fetched source, and checks each run's evidence against a schema; OpenSSL 3.5
+  verifies the chains and completes TLS handshakes with both Rattle peers.
+- Proved: the ACME model's twelve safety laws (for example, at most one signature per order and
+  none after a denial) and the implementation's equality with its specification; certificate
+  issuer binding; JWS verification over the received bytes; the TLS record layer, key schedule
+  and acceptance rules; HTTP/1.1 framing and engines.
+- Not proved: the end-to-end composition is a reviewed paper argument, conditional on three
+  named open refinements (the concrete TLS connection's history, the association of application
+  bytes with HTTP requests, and preservation of the launch-selected policy), and several
+  end-to-end implications are tested only. Each repository's README says exactly which.
 
 ## What "proved" means here
 

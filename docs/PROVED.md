@@ -33,17 +33,19 @@ has a specification in AnTT, called the twin:
 - It is checked against published test vectors by theorems that AnTT's kernel evaluates.
 
 The ML-KEM and ML-DSA twins bound the standards' unbounded loops by 2^64 steps, which those
-reviews document. The two hybrids instead specify the composition over their components'
-results, in `docs/DESIGN.md`. RFC 10024 publishes no hybrid vectors, so they are tested on
-vectors assembled from their components' and against OpenSSL.
+reviews document. The two hybrids and the composite instead specify the composition over their
+components' results, in `specs/Lib.antt`, which `docs/DESIGN.md` reads against the RFC. RFC
+10024 publishes no hybrid vectors, so the hybrids are tested on vectors assembled from their
+components' and against OpenSSL; the composite is tested on RFC 10073's Appendix E vectors and
+against OpenSSL.
 
 Functional claims are of three kinds. Each holds for every input that meets the contract's
 preconditions:
 - **Proved**: AnTT checks it.
 - **Proved, given a named hypothesis**: AnTT checks the implication. The hypothesis is stated
-  precisely, and is backed by evidence such as numerical checks and an independent review, but
-  not proved.
+  precisely and backed by numerical evidence (for P-384's, also an independent review's checks),
+  but not proved.
 - **Tested only**: checked on test vectors and against another implementation, not proved.
 
-The READMEs also mark what was reviewed, what was checked mechanically, and what is not
-claimed.
+The claims tables (each repository's `docs/CLAIMS.md`) also mark what was reviewed, what was
+checked mechanically, and what is not claimed.

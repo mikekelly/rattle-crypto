@@ -41,5 +41,5 @@ These are not proved. All are stated in AnTT in the repositories that use them:
   in range.
 
 Some readings of the specifications also rest on unproved group-order facts. Examples are
-[r]B = [r mod L]B in Ed448, and nG = O in P-384, which is checked by evaluation. Each README
-says where.
+[r]B = [r mod L]B in Ed448, and nG = O in P-384, which is checked by evaluation. Each
+repository's `docs/CLAIMS.md` says where.

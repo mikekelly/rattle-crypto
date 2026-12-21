@@ -8,14 +8,14 @@ they need. Rattle is a Rust dialect whose programs carry machine-checked proofs,
 its proof assistant AnTT.
 
 Each primitive gets its own small repository, with machine-checked proofs where we could get them,
-standard conformance and differential tests everywhere, and a README that says exactly which
-claims are proved and which are only tested. This repository holds no code. It is the index, and
-an account of what was attempted and how.
+standard conformance and differential tests everywhere, and a claims table (`docs/CLAIMS.md`,
+summarised in its README) that says exactly which claims are proved and which are only tested.
+This repository holds no code. It is the index, and an account of what was attempted and how.
 
 **Status, 21 December 2026: research code.** Nothing here has had a human cryptographic audit,
 and constant-time execution is not proved anywhere. Several proofs rest on stated, unproved
 hypotheses, [listed here](docs/NOT-CLAIMED.md#the-unproved-hypotheses). Read each repository's
-README before relying on any of it.
+README and `docs/CLAIMS.md` before relying on any of it.
 
 ## At a glance
 
@@ -141,7 +141,8 @@ composite's build also gives it to rattle-mldsa, since a root module's pins deci
 graph. Rattle itself is a local checkout at the revision that each README gives.
 
 [What each repository proves, in brief](docs/CLAIMS.md) summarises the claims of all ten. Each
-README has the full claims table, which is authoritative where that summary is shorter.
+repository's own `docs/CLAIMS.md` has its full claims table, which is authoritative where that
+summary is shorter.
 
 ## Post-quantum TLS in a Rattle server
 
@@ -203,8 +204,8 @@ Functional claims are of three kinds. Each holds for every input that meets the 
 preconditions:
 - **Proved**: AnTT checks it.
 - **Proved, given a named hypothesis**: AnTT checks the implication. The hypothesis is stated
-  precisely, and is backed by evidence such as numerical checks and an independent review, but
-  not proved.
+  precisely and backed by numerical evidence (for P-384's, also an independent review's checks),
+  but not proved.
 - **Tested only**: checked on test vectors and against another implementation, not proved.
 
 A proof is only as good as the specification it is against, and it trusts the Rattle compiler,

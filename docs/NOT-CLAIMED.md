@@ -30,16 +30,20 @@
   supplying fresh, independent randomness, checking every outcome, and protecting and erasing
   private state. The test drivers print secrets by design and are not for deployment.
 
-## The unproved hypotheses
+## Curve orders
 
-These are not proved. All are stated in AnTT in the repositories that use them:
+**P-384.** At `32cf158` the projective formulas compute the affine law (`RcbLaws`), and
+closure and associativity (`GroupLaws`) justify the window method as SEC 1's scalar
+multiplication. The proofs include nG = O and the order of G. The full group order n is
+still open. Consequently the ECDH contract still allows a failure if multiplying a valid
+peer point by a valid private scalar gives the point at infinity.
 
-- `RcbLaws`: the RCB formulas for a = −3, as transcribed, compute P-384's affine group law, in
-  the specification's representation and in range, and the sum lies on the curve.
-- `GroupLaws`: closure and associativity of P-384's affine addition.
-- `EdwardsLaws`: RFC 8032's projective formulas compute Ed448's affine group law, completely,
-  in range.
+**Ed448.** At `b549616`, `EdwardsLaws` establishes the complete projective formulas for
+points on the curve, including closure, representation and bounds. The proofs also cover
+associativity, [r]B = [r mod L]B and B's order L. The full group order 4L is still open.
+The twin uses RFC 8032 §5.2.7's verification equation with unreduced k. Its equivalence to
+Appendix A's equation for every decoded public point remains open.
 
-Some readings of the specifications also rest on unproved group-order facts. Examples are
-[r]B = [r mod L]B in Ed448, and nG = O in P-384, which is checked by evaluation. Each
-repository's `docs/CLAIMS.md` says where.
+The composite uses those two revisions. The P-384 hybrid's [older pin](OPEN-WORK.md#library-revisions)
+still needs `RcbLaws` for the affine clauses and `GroupLaws` to read the window as SEC 1's
+scalar multiplication.

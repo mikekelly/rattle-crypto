@@ -4,7 +4,7 @@
 
 ## The method
 
-The same steps for every repository:
+The original library ports followed eight steps.
 
 1. **Start from verified code where it exists.** Use SymCrypt's Lean-verified Rust, HACL*'s
    F*-generated Rust (via Cryspen's libcrux), or fiat-crypto's Coq-generated field arithmetic.
@@ -12,9 +12,9 @@ The same steps for every repository:
    AUCurves. Otherwise, write from the standard.
 2. **Write the twin**, review it against the standard, and prove published vectors against it.
 3. **Port function by function.** Keep the source's structure where practical, and list every
-   change in `docs/PORTING.md`, including any place where an upstream assertion or invariant is
-   carried over in a weaker form. Where possible, a script checks the port against the
-   original mechanically.
+   change to ported code in `docs/PORTING.md`, including any place where an upstream
+   assertion or invariant is carried over in a weaker form. Where possible, check the
+   port against the original with a script.
 4. **Prove.** Prove no panic, no overflow and every index in bounds everywhere, and termination
    wherever a loop has a proved bound. Then prove functional contracts against the twin as far
    as was tractable. No axioms, no `unproved` declarations, no raised proof limits.
@@ -35,20 +35,16 @@ to Rattle while keeping its guarantees. After the pilot, the other repositories 
 in one overnight session on 20 December 2026, several in parallel. Each took roughly one to
 three hours from its first commit to publication.
 
-The code, proofs, tests and documentation were written by Claude (Anthropic) agents in Claude
-Code, directed by Mike Kelly. The independent reviews were by GPT-6.3 Astra (OpenAI), through
-the Codex CLI in a read-only sandbox. Each verdict's findings were fixed before publication.
+Claude (Anthropic) agents in Claude Code wrote the initial code, proofs, tests and
+documentation, directed by Mike Kelly. GPT-6.3 Astra (OpenAI) performed the independent
+reviews through the Codex CLI in a read-only sandbox. Those reviews covered specific
+revisions. Later changes need their own review.
 
-The interesting results are in the gaps:
-
-- **Upstream code with a usable specification.** The port could be proved to meet it end to end
-  (X25519, SHA-2).
-- **Mathematics not yet formalised in AnTT.** Where correctness rests on it, the proofs stop at a
-  precisely stated hypothesis. This is the case for the group laws of elliptic curves, in P-384
-  and Ed448.
-- **Upstream verification that is partial.** Ours is partial too (ML-DSA).
-- **Upstream verification that is complete but was not fully re-proved in the time.** The
-  remainder is tested, and marked as tested only (the top level of ML-KEM). The SHA-3 sponge
-  was in this group until it was proved later the same day.
+The initial ports left several gaps. The SHA-3 sponge proof followed the pilot. On
+21 December the ML-KEM public operations and the two hybrids gained contracts against
+the ML-KEM twin. P-384 and Ed448 proved the group laws that had been hypotheses. The
+composite now uses both proofs, while the P-384 hybrid still pins an earlier revision.
+The ML-DSA port gained proofs of many pieces of Verify, with their composition still
+open. See [the revisions and remaining work](OPEN-WORK.md).
 
 Issues and corrections are welcome on the individual repositories.

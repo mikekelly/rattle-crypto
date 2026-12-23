@@ -16,14 +16,19 @@ abort for lack of a resource, such as stack, at any call, and a killed process. 
 prints in answer to a request has no contract: the tests check it, on that same executable.
 
 Rattle's [threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md)
-says what is trusted:
-- the Rattle compiler, runtime and program logic;
-- AnTT's kernel, elaborator, caches and native arithmetic;
-- the bootstrap and the build;
-- the x86-64 Linux machine model;
-- the specifications themselves.
+describes the trusted base and known limitations at the compiler revision used here,
+`3237c1496bb7`. In particular, the guarantees depend on
 
-All repositories build with Rattle at commit `3237c1496bb7`.
+- AnTT's kernel, elaborator, cache and interface, including native arithmetic used in the proofs,
+- the front end's translation to MIR and reading of the contracts,
+- the definitions of MIR semantics and program logic, the theorem statements and standard
+  library contracts,
+- the x86-64-v3 and Linux models and their assumptions about the machine,
+- the compiler driver, compiler executable, bootstrap and linked libraries, and
+- Bazel, build rules, caches, SHA-256 and the producers of any prechecked proofs.
+
+AnTT checks the proof generator's output. A `prove!` check in the code does not become an
+exported theorem.
 
 A proof is only as good as the specification it is against. Each of the primitive repositories
 has a specification in AnTT, called the twin:
@@ -39,13 +44,16 @@ components' results, in `specs/Lib.antt`, which `docs/DESIGN.md` reads against t
 components' and against OpenSSL; the composite is tested on RFC 10073's Appendix E vectors and
 against OpenSSL.
 
-Functional claims are of three kinds. Each holds for every input that meets the contract's
-preconditions:
-- **Proved**: AnTT checks it.
-- **Proved, given a named hypothesis**: AnTT checks the implication. The hypothesis is stated
-  precisely and backed by numerical evidence (for P-384's, also an independent review's checks),
-  but not proved.
-- **Tested only**: checked on test vectors and against another implementation, not proved.
+## Evidence terms
 
-The claims tables (each repository's `docs/CLAIMS.md`) also mark what was reviewed, what was
-checked mechanically, and what is not claimed.
+| Status | Meaning |
+|---|---|
+| **Proved** | AnTT checks the claim under its preconditions. For a library contract, a proved driver links the library. A partial function's postcondition applies when it returns. |
+| **Proved, given a named hypothesis** | AnTT checks the implication. Check the build's pins to see whether it also establishes the premise. |
+| **Reviewed** | A reading against the standard, twin or stated requirement at a particular revision. |
+| **Tested only** | Evidence from running the executable, for example on published vectors or against an independent implementation. |
+| **Open** | A planned claim still lacks the required evidence. |
+
+The repositories also distinguish mechanical checks such as comparing a port with its
+source and properties they do not claim. [Published revisions and open work](OPEN-WORK.md)
+records where a consumer uses an earlier proof or a review covers an earlier revision.

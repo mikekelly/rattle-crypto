@@ -7,47 +7,38 @@ and three composite ML-DSA signatures of RFC 10073, with the hashes, curves, ML-
 they need. Rattle is a Rust dialect whose programs carry machine-checked proofs, checked by
 its proof assistant AnTT.
 
-**Update, 21 December 2026 (later the same day).** Since this index was written, on each
-repository's `main`: rattle-mlkem proves key generation, encapsulation and decapsulation as
-wholes against its FIPS 203 twin, and both hybrids state their exchanges in those terms;
-rattle-p384 proves `RcbLaws` and `GroupLaws`, that p and n are prime, and that G has order n;
-rattle-ed448 proves `EdwardsLaws`, associativity and that B has order L; rattle-composite-mldsa
-states its classical halves without those hypotheses; rattle-mldsa proves its hash wrappers,
-both transforms and the samplers Verify uses, while Verify, KeyGen and Sign as wholes are still
-tested only. The summaries below have not yet been revised and describe the earlier state; each
-repository's `docs/CLAIMS.md` is current.
-
 Each primitive gets its own small repository, with machine-checked proofs where we could get them,
 standard conformance and differential tests everywhere, and a claims table (`docs/CLAIMS.md`,
 summarised in its README) that says exactly which claims are proved and which are only tested.
 This repository holds no code. It is the index, and an account of what was attempted and how.
 
-**Status, 21 December 2026: research code.** Nothing here has had a human cryptographic audit,
-and constant-time execution is not proved anywhere. Several proofs rest on stated, unproved
-hypotheses, [listed here](docs/NOT-CLAIMED.md#the-unproved-hypotheses). Read each repository's
-README and `docs/CLAIMS.md` before relying on any of it.
+**Research code, 21 December 2026.** Nothing here has had a human cryptographic audit,
+and constant-time execution is not proved anywhere. The [published revisions and open
+work](docs/OPEN-WORK.md) distinguish each library's results from the versions its consumers
+actually use.
 
 ## At a glance
 
 - **All five targets are implemented and published**, in ten repositories, each ported from
   verified code where it exists (SymCrypt, HACL* via libcrux, fiat-crypto, AUCurves) and
   otherwise written from the standard.
-- **Proved end to end**, each against an AnTT transliteration of its specification: SHA-3 and
-  SHAKE, X25519, and SHA-384, SHA-512, HMAC-SHA-384 and HMAC-SHA-512, for every input; and
-  one-shot SHA-256, for every input of at most 2^61 − 1 bytes. Streaming SHA-256 and
-  HMAC-SHA-256 are not ported.
-- **Proved, given a named hypothesis:** P-384 ECDH and ECDSA (`RcbLaws`, `GroupLaws`) and Ed448
-  (`EdwardsLaws`). The code is proved to compute a code-level specification for every input; the
-  hypotheses are the elliptic-curve group laws, which are stated in AnTT and not proved.
-- **Partly proved, the rest tested only:** ML-KEM (28 kernels proved; key generation,
-  encapsulation and decapsulation as wholes tested only) and ML-DSA (modular arithmetic, rounding, norm
-  checks and several codecs proved under stated preconditions; the transforms, samplers and
-  whole operations tested only).
-- **The hybrids and composites** prove their layouts and their classical halves (with the P-384
-  and Ed448 hypotheses where those curves are used). The hybrids also prove that a failure
-  leaves their outputs all zero, and the composite that a failure leaves its signature all zero.
-  That the ML-KEM or ML-DSA half is computed and used correctly is tested
-  only.
+- **The hash and X25519 libraries** prove their public functions against AnTT
+  transliterations of their specifications (the twins). One-shot SHA-256 takes at most
+  2^61 − 1 bytes. SHA-3, SHAKE, X25519, SHA-384/512 and HMAC-SHA-384/512 cover every
+  input. Streaming SHA-256 and HMAC-SHA-256 are not ported.
+- **ML-KEM-768 and ML-KEM-1024** are proved against the FIPS 203 twin, including key
+  generation, encapsulation, decapsulation and key checks. The code and the twin bound
+  SampleNTT at 2^64 steps. Decapsulation-key import is stricter than FIPS 203.
+- **Both hybrids** prove which ML-KEM inputs, results and verdicts they use. They prove
+  the classical computations, layouts and zero outputs on failure. All exchange functions
+  are total. Neither hybrid proves unconditional equality of the two parties' secrets.
+- **P-384 and Ed448** meet their affine specifications without group-law hypotheses.
+  The composite signatures use both proofs. The P-384 hybrid still builds against an
+  earlier P-384 whose affine clauses require `RcbLaws`.
+- **ML-DSA** has proofs for both transforms, the SHAKE wrappers, Verify's samplers
+  and other parts of FIPS 204. KeyGen, Sign and Verify as wholes remain tested only.
+  All three composites prove the message representative, layouts, classical halves and
+  zero signature on failure. Their use of ML-DSA's results remains tested only.
 - **Interoperation:** differential tests run against OpenSSL 3.5 (Python's hashlib for the
   hashes), byte for byte where both sides are deterministic, alongside NIST ACVP and CAVP
   vectors, Wycheproof, C2SP CCTV and the RFCs' own vectors.
@@ -60,18 +51,11 @@ each repository's own claims table is authoritative.
 
 ## Why it is interesting
 
-The effort began as a measurement of how fast verified Rust cryptography can be ported to Rattle
-while keeping its guarantees. Every repository states where its guarantees stop, and the
-interesting results are in those gaps:
-
-- **Upstream code with a usable specification.** The port could be proved to meet it end to end
-  (X25519, SHA-2).
-- **Mathematics not yet formalised in AnTT.** Where correctness rests on it, the proofs stop at a
-  precisely stated hypothesis. This is the case for the group laws of elliptic curves, in P-384
-  and Ed448.
-- **Upstream verification that is partial.** Ours is partial too (ML-DSA).
-- **Upstream verification that is complete but was not fully re-proved in the time.** The
-  remainder is tested, and marked as tested only (the top level of ML-KEM).
+The effort began as a measurement of how fast verified Rust cryptography can be ported to
+Rattle while keeping its guarantees. The clearest comparison is between ML-KEM and ML-DSA.
+Both have checked known answers for their specifications. ML-KEM now also has a proof from
+each public operation to that specification. For ML-DSA, even with both transforms and
+the samplers used in Verify proved, the composition inside `verify_internal` is still open.
 
 Each repository also plants bugs in its code and its specifications, to show what the proofs and
 the tests each catch. Some planted bugs are caught by the proofs and by no test.
@@ -82,9 +66,9 @@ the tests each catch. Some planted bugs are caught by the proofs and by no test.
 - **To see the strongest result:** [rattle-x25519](https://github.com/mikekelly/rattle-x25519) or
   [rattle-sha3](https://github.com/mikekelly/rattle-sha3), which are proved end to end. rattle-sha3
   was the pilot, and has no sibling dependencies.
-- **To see where proofs stop at a hypothesis:**
+- **To see a named hypothesis become a theorem**, compare the group laws in
   [rattle-p384](https://github.com/mikekelly/rattle-p384) and
-  [rattle-ed448](https://github.com/mikekelly/rattle-ed448).
+  [rattle-ed448](https://github.com/mikekelly/rattle-ed448) with their earlier contracts.
 - **To see a target assembled from its parts:**
   [rattle-x25519mlkem768](https://github.com/mikekelly/rattle-x25519mlkem768) and
   [rattle-composite-mldsa](https://github.com/mikekelly/rattle-composite-mldsa).
@@ -140,15 +124,13 @@ graph LR
   sha2 --> comp
 ```
 
-Sibling repositories are pinned to published commits, not always to their siblings' latest:
-each repository builds against the commits that its own `MODULE.bazel` names, and its results
-rest on what those commits establish. As published on 21 December 2026, rattle-mldsa,
-rattle-mlkem, rattle-x25519mlkem768 and rattle-secp384r1mlkem1024 pin rattle-sha3 at `4a6ba8d`,
-from before the sponge proof described [above](#at-a-glance). At that commit Keccak-f is proved,
-but the sponge and the one-shot SHA-3 and SHAKE functions are tested only, with no functional
-contract. rattle-ed448 and rattle-composite-mldsa pin `74185fa`, which has the proof; the
-composite's build also gives it to rattle-mldsa, since a root module's pins decide the whole
-graph. Rattle itself is a local checkout at the revision that each README gives.
+The root `MODULE.bazel` chooses the pins for a build's whole dependency graph. The six
+crypto repositories that pin rattle-sha3 all use `74185fa`, with the sponge proof. Both
+hybrids pin rattle-mlkem at `fbf0383`. The P-384 hybrid uses rattle-p384 at `86aa436`,
+where the curve laws are hypotheses. The composite uses rattle-p384 at `32cf158` and
+rattle-ed448 at `b549616`, where the laws are theorems, but rattle-mldsa at `f36032f`,
+before the new proofs of Verify's components. [Published revisions and open work](docs/OPEN-WORK.md)
+lists the commits behind the claims and the older pins in the ACME build.
 
 [What each repository proves, in brief](docs/CLAIMS.md) summarises the claims of all ten. Each
 repository's own `docs/CLAIMS.md` has its full claims table, which is authoritative where that
@@ -189,41 +171,38 @@ It is split into reusable repositories, each with its own claims table and revie
 | [rattle-http1](https://github.com/mikekelly/rattle-http1) | HTTP/1.1 parsing, serialization and sans-IO client and server engines for a bounded profile |
 | [rattle-cat](https://github.com/mikekelly/rattle-cat) | The ACME state machine, the CA and enrolment drivers, and the acceptance launcher that checks each run's evidence |
 
-- Three end-to-end runs pass on 127.0.0.1: issuance, a policy denial, and recovery from a
-  dropped finalize reply. A launcher builds the drivers itself, binds every dependency's pinned
-  commit and fetched source, and checks each run's evidence against a schema; OpenSSL 3.5
-  verifies the chains and completes TLS handshakes with both Rattle peers.
-- Proved: the ACME model's twelve safety laws (for example, at most one signature per order and
-  none after a denial) and the implementation's equality with its specification; certificate
-  issuer binding; JWS verification over the received bytes; the TLS record layer, key schedule
-  and acceptance rules; HTTP/1.1 framing and engines.
-- Not proved: the end-to-end composition is a reviewed paper argument, conditional on three
-  named open refinements (the concrete TLS connection's history, the association of application
-  bytes with HTTP requests, and preservation of the launch-selected policy); the association
-  of an order's account with the enrolling client's key is open; and several end-to-end
-  implications are tested only. rattle-http's `docs/THEOREM.md` and each repository's
-  `docs/CLAIMS.md` say exactly which.
+The launcher passed issuance, denial and recovery from a dropped finalize reply on
+127.0.0.1 at rattle-cat `4104c40`. It checked 28, 19 and 22 items respectively, with two
+socket observations from tested adapter code per case. The next two commits through
+`7bac3af` changed documentation only. The gate used earlier versions of TLS, PKI, JOSE,
+ML-KEM and the hybrid. See [the two gate runs and the revisions the reviews
+read](docs/OPEN-WORK.md#reviews-pins-and-acceptance-runs).
+
+The ACME model proves twelve safety laws. The dispatcher now relates its history to the
+model, preserves the launch-selected policy and ties a certificate response to its owner
+and committed chain. HTTP/1.1 proves response completion and the adapter loop induction.
+At their own published heads, PKI relates issuance to validation and JOSE ties JWS
+verification to the received signing input, for calls that return. TLS proves AES-GCM,
+the key schedule and record operations against their twins, and client and server
+histories over runs of its step contract.
+
+End-to-end composition remains a conditional paper argument. The handshake records still
+need to be tied to the transcript, the application's bytes to the HTTP exchange, and the
+driver loop to the bootstrapped dispatcher. The account-key association is also
+[open across repositories](docs/OPEN-WORK.md#open-across-repositories).
 
 ## What "proved" means here
 
-Rattle is a verified Rust-like language. Contracts are written in AnTT, a proof assistant, and
-proved of the program's MIR. A library's contracts count only once a proved Rattle program uses
-them; Rust or C callers get no guarantee. So every repository has a test driver that is itself
-a proved Rattle program, and the tests run on that executable.
+Rattle checks AnTT contracts against a program's intermediate representation (MIR).
+A library's contracts count only once a proved Rattle program uses them. Rust or C
+callers get no guarantee. Each library has a proved test driver, and the tests run on
+that executable.
 
-Functional claims are of three kinds. Each holds for every input that meets the contract's
-preconditions:
-- **Proved**: AnTT checks it.
-- **Proved, given a named hypothesis**: AnTT checks the implication. The hypothesis is stated
-  precisely and backed by numerical evidence (for P-384's, also an independent review's checks),
-  but not proved.
-- **Tested only**: checked on test vectors and against another implementation, not proved.
-
-A proof is only as good as the specification it is against, and it trusts the Rattle compiler,
-runtime and program logic, AnTT, the build and the machine model.
-[What "proved" means here](docs/PROVED.md) says exactly what a driver's verdict establishes, what
-is trusted, and how each specification was written and checked. All repositories build with
-Rattle at commit `3237c1496bb7`.
+A proof covers the stated contract under its preconditions. A conditional proof establishes
+the implication. It matters whether the build also proves its premises. Reading the twin
+against a standard is a review, and running the executable on vectors is a test.
+[What "proved" means here](docs/PROVED.md) explains the evidence terms, what a driver's
+verdict establishes and what is trusted. The libraries use Rattle at commit `3237c1496bb7`.
 
 ## What is not claimed
 
@@ -233,36 +212,26 @@ Rattle at commit `3237c1496bb7`.
   module.
 - **TLS or X.509.** The hybrids compute key-exchange values and secrets; framing, negotiation,
   the key schedule and the handling of randomness and private state are the caller's.
-- **The unproved hypotheses** `RcbLaws`, `GroupLaws` and `EdwardsLaws`, and some unproved
-  group-order facts.
+- **Full curve group orders.** The proofs establish the orders of the base points.
 
-[What is not claimed](docs/NOT-CLAIMED.md) gives each of these in full, with the known
-constant-time exceptions and the exact statement of each hypothesis.
+[What is not claimed](docs/NOT-CLAIMED.md) gives the limits in full, including the known
+constant-time exceptions and the remaining conditions on the P-384 hybrid.
 
 ## How it was done
 
-It began as a pilot, rattle-sha3, to measure how fast verified Rust cryptography can be ported
-to Rattle while keeping its guarantees. After the pilot, the other repositories were developed
-in one overnight session on 20 December 2026, several in parallel. Each took roughly one to
-three hours from its first commit to publication.
-
-The code, proofs, tests and documentation were written by Claude (Anthropic) agents in Claude
-Code, directed by Mike Kelly. The independent reviews were by GPT-6.3 Astra (OpenAI), through
-the Codex CLI in a read-only sandbox. Each verdict's findings were fixed before publication.
-
-Every repository followed the same eight steps: start from verified code where it exists, write
-and review the specification, port function by function, prove, test the proved driver, plant
-bugs, get an independent adversarial review, and publish.
-[The method, and how it was done](docs/METHOD.md) describes each step.
+The initial ports started with verified code where it existed. Each repository records
+its specification, proofs, tests and planted bugs. [The method, and how it was
+done](docs/METHOD.md) describes the initial publication and subsequent proofs.
 
 ## Documentation
 
 | Document | What it holds |
 |---|---|
-| [docs/CLAIMS.md](docs/CLAIMS.md) | What each of the ten repositories proves, proves given a hypothesis, and only tests |
+| [docs/CLAIMS.md](docs/CLAIMS.md) | What the ten libraries prove and what they only test |
+| [docs/OPEN-WORK.md](docs/OPEN-WORK.md) | Published commits, dependency pins, gate results, open obligations and unmerged work |
 | [docs/PROVED.md](docs/PROVED.md) | What a proved driver's verdict establishes, what is trusted, and how the specifications were written and checked |
 | [docs/METHOD.md](docs/METHOD.md) | The eight steps followed for every repository, and how the work was done |
-| [docs/NOT-CLAIMED.md](docs/NOT-CLAIMED.md) | Constant time, erasure, FIPS, TLS and X.509, and the unproved hypotheses |
+| [docs/NOT-CLAIMED.md](docs/NOT-CLAIMED.md) | Constant time, erasure, FIPS, TLS and X.509, and full curve orders |
 
 Issues and corrections are welcome on the individual repositories.
 

@@ -7,7 +7,7 @@ of the roadmap merge. The tables link each claim to the revision that made it. A
 consumer's root `MODULE.bazel` decides the revisions for its whole build, even where an
 intermediate library pins a different version. The [command gate](#reviews-pins-and-acceptance-runs)
 at rattle-cat `7a95078` took TLS and ML-DSA from 23 December and the remaining libraries
-from 21 December.
+from 21 December. Later provider revisions are listed separately below.
 
 ## Library revisions
 
@@ -24,6 +24,17 @@ from 21 December.
 | [rattle-mldsa `eac8947`](https://github.com/mikekelly/rattle-mldsa/blob/eac8947830fab2b43ca2c3da35cb9355e585bef8/docs/CLAIMS.md) | Verify and Verify_internal are total against the bounded FIPS 204 twin for 65 and 87. This establishes the library part of H-MLDSA-VERIFY at this revision. KeyGen and Sign remain tested only as whole operations. |
 | [rattle-composite-mldsa `e522472`](https://github.com/mikekelly/rattle-composite-mldsa/blob/e522472fa2a2a951faf7e86b272c66bab3fda564/docs/CLAIMS.md) | Both classical halves use the proved affine contracts. The 64-octet ECPrivateKey encoding is proved in both directions. The contracts quantify over ML-DSA outputs of the right sizes without identifying the actual results. The ML-DSA pin is `f36032f`. |
 
+### Pending ML-DSA revision
+
+At [`4bba3e0`](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/docs/CLAIMS.md),
+the [new contracts](CLAIMS.md#ml-dsa-and-the-composites) cover totality, both
+KeyGen_internal outputs for each seed and both signing paths' policy and output.
+Linked build and test evidence is pending. The KeyGen contract addresses the
+library part of H-MLDSA-KEYGEN for the bounded twin. H-MLDSA-SIGN remains open,
+including [candidate selection and the retry limit](NOT-CLAIMED.md#ml-dsa-signing).
+The shared wrappers and composite still need to relate their results to the
+primitive under the pins of their respective builds.
+
 ## ACME revisions
 
 | Record and revision | What is proved at that revision and where it stops |
@@ -32,17 +43,52 @@ from 21 December.
 | [rattle-pki `c397699`](https://github.com/mikekelly/rattle-pki/blob/c397699e8e8e5fb0b684b622d5660b69b40fd33e/docs/CLAIMS.md) | `round-trip-producers` relates issuance to validation under the producers' contracts for calls that return. The result can still be `BadSignature`. The five wrapper callers remain partial. The I0 type migration is proposed, and the profile does not require the proposed anchor AKI check. |
 | [rattle-jose `b27da05`](https://github.com/mikekelly/rattle-jose/blob/b27da05593de6283475845f15c19329fea1dbbf4/docs/REVIEWS.md) | The CR-12 acknowledgement records that thumbprints meet the one-shot SHA-256 length bound. The JWS contracts hold for returning calls. The meaning of logged values depends on the wrappers and ML-DSA. |
 | [rattle-http1 `0e55b8b`](https://github.com/mikekelly/rattle-http1/blob/0e55b8bf7c459f3cb4388f0f525e7a493b71baa3/docs/REVIEWS.md) | The review of `035478d` confirms response completion, loop and drained-client results. The state bound from `server_new` requires a date of at most 29 bytes. A new Close requires draining a previously nonempty queue. The converse of sendability remains open. |
-| [rattle-tls `5427985`](https://github.com/mikekelly/rattle-tls/blob/54279850c72e94258abe7ea7dd01ac2d3475ceb2/docs/CLAIMS.md) | For both roles, `wire-run` relates consumed handshake records to received transcript segments through completion. Steps start running and incomplete outside Connected and leave the engine running with writes open. The proof does not establish a unique record split or reset. The remaining history obligations are below. |
+| [rattle-tls `5427985`](https://github.com/mikekelly/rattle-tls/blob/54279850c72e94258abe7ea7dd01ac2d3475ceb2/docs/CLAIMS.md) | For both roles, `wire-run` relates consumed handshake records to received transcript segments through completion. Steps start running and incomplete outside Connected and leave the engine running with writes open. The proof does not establish a unique record split or reset. The later completion proof is below. |
 | [rattle-cat `7a95078`](https://github.com/mikekelly/rattle-cat/blob/7a950787720672963852f5cff30d10b5f2831150/docs/CLAIMS.md) | The dispatcher preserves policy and isolates refusals. The HTTPS adapter preserves delivered bytes through completion filtering, carries the stopped-engine and monotone completion guarantees, and relates accepted sends to sealed HTTP prefixes while TLS stays running. I-5 through I-7 still rely on tested links across calls. |
+
+### After the CAT gate
+
+**TLS [`0d2f9d0`](https://github.com/mikekelly/rattle-tls/blob/0d2f9d09ba5c476b54324fcb0685ec69680bab20/docs/CLAIMS.md).**
+For either role, `handshake-run` starts in the initial phase with an empty
+reassembler and plaintext read epoch. Each step begins running and incomplete and
+leaves the engine running with writes open. Through the completing step, the
+received messages from the consumed records and the transcript extension use the
+same segment boundaries as the single completion's `CFacts2` or `SFacts2` witness.
+The transcript and log have no extra suffix, the secrets match the state, and
+the reassembler is empty. `SFacts2` now fixes the server role. The record flags,
+split and key reset choices remain existential. The [standalone build and tests](https://github.com/mikekelly/rattle-tls/blob/0d2f9d09ba5c476b54324fcb0685ec69680bab20/docs/TESTING.md)
+passed all 40 targets and 14 test commands with the previous driver hash and the
+documented D1 skips. The [four mutation checks](https://github.com/mikekelly/rattle-tls/blob/b00c13dfdf06b90084f05177695899527b6df00e/docs/plants/MATCH.md)
+rejected each altered copy.
+
+**HTTP/1.1 [`4f92740`](https://github.com/mikekelly/rattle-http1/blob/4f9274000793f3510a10e2b1c306f7c9340f4b89/docs/CLAIMS.md).**
+Under either read invariant a parse decision, including refusal, leaves exactly
+the pending suffix followed by all later input. A live reader has no pending bytes
+and fewer than 73,728 admitted bytes. EOF consumes no bytes.
+
+For `stream-exchange`, both encodings must succeed. It needs both read invariants
+at server dispatch and client decision, the server write invariant for that method
+and a prefix of the peer's acknowledged bytes in each direction. Then both messages
+were fully acknowledged and consumed. Every matching partition dispatches the
+submitted request once and delivers the response's `head_view` once. The client
+stream starts at submit and the theorem excludes the fallback 500. The
+[nine negative checks](https://github.com/mikekelly/rattle-http1/blob/4f9274000793f3510a10e2b1c306f7c9340f4b89/docs/PROOFS.md#stream-correspondence-checks-23-december-2026)
+rejected all nine altered conclusions.
 
 ### Reviews, pins and acceptance runs
 
 **Programme conformance remains open.** The [earlier programme reviews](https://github.com/mikekelly/rattle-http/blob/5cce6f4c5df264bfbc508c68545009147217c0ee/docs/REVIEWS.md)
 returned “Does not conform” for the revisions they read. The [23 December reviews](https://github.com/mikekelly/rattle-cat/blob/c5195f3aae03453b0de5c937113f72330e9b7864/docs/REVIEWS.md)
 covered specific dispatcher, adapter, provider and TLS claims. They supplied no new
-programme-wide verdict. The [hub's change record](https://github.com/mikekelly/rattle-http/blob/main/docs/WORKSTREAMS.md)
+programme-wide verdict. The [hub's change record](https://github.com/mikekelly/rattle-http/blob/1804064022dcd41001a6518905845cb1f286c267/docs/WORKSTREAMS.md)
 records CR-13(a,b), accepting the local HTTPS observations and TLS failure origins
-expressible in schema v3. The emitted assumptions and implication labels stayed the same.
+expressible in schema v3. The [CR-13 and CR-14 follow-ups](https://github.com/mikekelly/rattle-http/blob/1804064022dcd41001a6518905845cb1f286c267/docs/REVIEWS.md#cr-13-consistency-review-23-december-2026)
+closed the findings on success observations, dispatcher claims and evidence versioning.
+[CR-14](https://github.com/mikekelly/rattle-cat/blob/09ac44d5d7b5efbb2f8d0d1a5017668f26609f56/docs/REVIEWS.md)
+distinguishes the five `Crossed` fields from the driver's separate `ca:dispatch`
+observation. A recorded refusal remains isolated even if its reply is dropped.
+A drop alone does not establish a refusal. These checks cover the gate and its
+documentation, leaving the later provider proofs outside their scope.
 
 **Command gates.** Each cell gives checked items followed by observations from tested
 adapter code. All external checks passed in each run (5, 3 and 4 respectively).
@@ -72,10 +118,13 @@ checks passed and 23 in-memory scenarios passed 545 checks. These builds establi
 compatibility only. The command gate at `c5195f3` used neither override.
 
 **Published pins.** CAT `7a95078` changed the two dependency pins to the published
-TLS `5427985` and ML-DSA `eac8947`. The command gate passed again on 23 December
-(local archive `2026-12-23T061253Z`), this time with both proofs in the build.
+TLS `5427985` and ML-DSA `eac8947`, keeping HTTP/1.1 at `035478d`. The command
+gate passed again on 23 December (local archive `2026-12-23T061253Z`), this time
+with both proofs in the build.
 The Verify result covers the primitive. The link from the shared wrappers to the
 primitive and the reading of the twin against FIPS 204 still rely on review.
+This run predates TLS `0d2f9d0`, HTTP/1.1 `4f92740` and ML-DSA `4bba3e0`.
+The later contracts leave the gate's emitted assumptions and implication labels unchanged.
 
 On authenticated routes the [dispatcher](https://github.com/mikekelly/rattle-cat/blob/7bac3af29dd147206498ecc2ccd4d36a6764db5d/app/dispatch/src/lib.rt#L1564-L1569)
 now sends a noncanonical target to the 404 handler before authentication. Routing itself
@@ -83,12 +132,13 @@ is tested. The canonical-target check is proved.
 
 ### Open across repositories
 
-- **R-TLS-HIST** still needs to match received segments to the completion witness,
-  relate outbound handshake flights to the queue and establish an exact step twin.
-  At TLS `d92678e`, `SFacts2` alone does not establish the server role field.
-- **R-APP** needs the driver's actual event order in `app/https/src/conn.rs` and an
-  account of which TLS deliveries HTTP admits or ignores on the intended connection.
-  The step contracts and local HTTP loop theorems leave this open.
+- **R-TLS-HIST** still needs to relate outbound handshake flights to the queue and
+  establish an exact step twin. The received message correspondence and server role
+  clause at `0d2f9d0` are absent from the CAT gate's TLS pin.
+- **R-APP** needs the driver's actual event order in `app/https/src/conn.rs`. The
+  driver must preserve the read and write invariants, account for TLS deliveries
+  before submit and those admitted or ignored afterwards, establish the acknowledged
+  prefix equations on one connection and link the response to the application.
 - **R-POLICY** holds at the dispatcher. The driver's use of the same bootstrapped CA
   throughout its loop is still by inspection.
 - **Dispatcher history** still needs to associate each request with the dispatch that

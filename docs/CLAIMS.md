@@ -70,24 +70,42 @@ remain open.
 
 ## ML-DSA and the composites
 
-**rattle-mldsa** proves total Verify and Verify_internal for ML-DSA-65 and ML-DSA-87
-against the FIPS 204 twin. The public contracts cover every fixed-size verification key
+**rattle-mldsa** at [`eac8947`](https://github.com/mikekelly/rattle-mldsa/blob/eac8947830fab2b43ca2c3da35cb9355e585bef8/docs/CLAIMS.md)
+proves total Verify and Verify_internal for ML-DSA-65 and ML-DSA-87 against the
+FIPS 204 twin. The public contracts cover every fixed-size verification key
 and signature and every byte message and context. `Ok` corresponds to true,
 `VerificationContextTooLongError` to ⊥ and every other error to false. SampleInBall
 and RejNTTPoly use the twin's 2^64-pass bound.
 
-- The proof composes the arithmetic, both transforms, SHAKE, ExpandA, signature
-  decoding, norm checks, the message representative μ, `compute_w_approx` and UseHint.
-  Verification establishes the coefficient bounds of ±(q − 1)/2 needed for the
-  twin's norm and proves that the hint array starts at zero.
-- Signing's coefficient bounds are wider. The initial zeroing of the signature's
-  hint section is checked by inspection. Signing's use of the proved s1 and s2 range
-  check is reviewed and tested.
-  MakeHint, RejBoundedPoly, ExpandMask and the complete signing-key codecs still lack
-  functional contracts.
-- KeyGen and Sign are panic-free. Their termination remains open and their agreement
-  with FIPS 204 as whole functions is **tested only**, including byte-for-byte comparison
-  with OpenSSL for deterministic and hedged signing.
+The proof composes the arithmetic, both transforms, SHAKE, ExpandA, signature
+decoding, norm checks, the message representative μ, `compute_w_approx` and UseHint.
+Verification establishes the coefficient bounds of ±(q − 1)/2 needed for the
+twin's norm and proves that the hint array starts at zero. At this CAT pin,
+whole-function agreement for KeyGen and Sign is tested only.
+
+**Pending ML-DSA contracts.** [`4bba3e0`](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/docs/CLAIMS.md)
+adds the following contracts for both sets. Linked build and test evidence for this
+revision is pending.
+
+- For every 32-byte seed, `generate_key_pair` writes both byte strings of the bounded
+  KeyGen_internal twin (Algorithm 6), independently of the initial buffers. This includes
+  the zero tail if RejBoundedPoly exhausts its 2^64-byte budget.
+- `sign` uses the supplied signing key. `sign_from_seed` applies the same
+  [policy](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/mldsa/specs/Lib.antt)
+  to the signing key from KeyGen_internal. Contexts longer than 255 bytes give
+  `ContextTooLongError` first. Otherwise `InvalidSigningKey` occurs exactly when the
+  twin's skDecode gives s₁ or s₂ with infinity norm above η. In range, either success
+  or `RejectionSamplingError` is allowed.
+- Both signing paths zero the signature on every error. Success gives the twin's
+  sigEncode of some c̃, z and h with the specified outer lengths, ‖z‖∞ < γ₁ − β
+  and binary hints with at most ω ones. This clause does not fix each inner row's
+  length or identify the candidate for the message and randomness.
+- The [internal contracts](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/docs/PROOFS.md#signing-from-a-key-or-seed)
+  cover termination, signing setup, ExpandMask and its transform, the mask and
+  challenge products, decomposition and conditional MakeHint. Attempt i starts
+  at counter iℓ, counting from zero, for at most 814 attempts.
+
+Agreement with Sign and Sign_internal remains open. See [the signing limits](NOT-CLAIMED.md#ml-dsa-signing).
 
 **rattle-composite-mldsa** proves, for calls that return, the message representative M′,
 pre-hash, key and signature layouts and classical computations for all three algorithms.

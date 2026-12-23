@@ -30,6 +30,26 @@
   supplying fresh, independent randomness, checking every outcome, and protecting and erasing
   private state. The test drivers print secrets by design and are not for deployment.
 
+## ML-DSA signing
+
+The [pending contracts at `4bba3e0`](CLAIMS.md#ml-dsa-and-the-composites) leave
+open whether signing accepts the twin's first successful candidate. This includes
+relating the norm test on w₀ − cs₂ to LowBits(w − cs₂) and establishing the
+bounds on cs₂ and high-part equality needed for the conditional MakeHint result.
+A well-formed encoding alone does not establish that the signature verifies.
+
+The port can report `RejectionSamplingError` after 814 attempts. The twin allows
+2^64 attempts. The [retry lemma](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/docs/PROOFS.md#what-is-not-proved)
+splits the twin's own loop at a given attempt. Exhausting the port's budget does
+not imply that the twin exhausts its budget.
+
+## ACME composition
+
+The [TLS and HTTP/1.1 proofs](OPEN-WORK.md#after-the-cat-gate) concern runs of
+their own step contracts. They leave the outbound handshake queue, the concrete
+driver's event order and delivery on the same connection open. They do not change
+the assumptions or implication labels emitted at the CAT gate.
+
 ## Curve orders
 
 **P-384.** At `32cf158` the projective formulas compute the affine law (`RcbLaws`), and

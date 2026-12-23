@@ -36,10 +36,11 @@ actually use.
   The composites use both proofs. For honest peers with valid P-384 scalars,
   SecP384r1MLKEM1024 proves agreement of the ECDH bytes. Agreement of the full secret
   still depends on ML-KEM recovery.
-- **ML-DSA-65 and ML-DSA-87** have total Verify proofs against the bounded FIPS 204 twin.
-  The [ML-DSA contracts](docs/CLAIMS.md#ml-dsa-and-the-composites) also prove
-  both KeyGen outputs, signing errors and the form of successful signatures. Agreement
-  with Sign as a whole remains open.
+- **ML-DSA-65 and ML-DSA-87** prove both KeyGen outputs and Verify against the
+  bounded FIPS 204 twin. After the context and expanded-key checks pass, both
+  [signing paths](docs/CLAIMS.md#ml-dsa-and-the-composites) return the first accepted
+  candidate's exact bytes or report that all 814 attempts failed. The twin can
+  keep trying.
 - **All three composites** prove the message representative, layouts, classical halves
   and zero signature on failure. Their use of ML-DSA's results remains tested only.
 - **Interoperation:** differential tests run against OpenSSL 3.5 (Python's hashlib for the
@@ -55,11 +56,11 @@ each repository's own claims table is authoritative.
 ## Why it is interesting
 
 The effort began as a measurement of how fast verified Rust cryptography can be ported to
-Rattle while keeping its guarantees. The clearest comparison is between ML-KEM and ML-DSA.
-Both have checked known answers for their specifications. ML-KEM now also has a proof from
-each public operation to that specification. For ML-DSA, the published Verify proof
-covers both parameter sets. The KeyGen proof identifies both keys for
-each seed. The signing contract leaves open which candidate the signer accepts.
+Rattle while keeping its guarantees. ML-KEM and ML-DSA both have checked known answers for their
+specifications and proofs relating each public operation to its specification.
+The signing proof shows why the details matter. Given the caller's message, context
+and randomness, it identifies the exact signature on success. If the signer runs
+out of attempts, it identifies where the specification would resume.
 
 Each repository also plants bugs in its code and its specifications, to show what the proofs and
 the tests each catch. Some planted bugs are caught by the proofs and by no test.
@@ -176,7 +177,7 @@ It is split into reusable repositories, each with its own claims table and revie
 | [rattle-cat](https://github.com/mikekelly/rattle-cat) | The ACME state machine, the CA and enrolment drivers, and the acceptance launcher that checks each run's evidence |
 
 The launcher passed issuance, denial and recovery from a dropped finalize reply on
-127.0.0.1 at rattle-cat `99b1144` on 23 December. It checked 28, 19 and 22 items
+127.0.0.1 at rattle-cat `0acbd2c` on 23 December. It checked 28, 19 and 22 items
 respectively, with two socket observations from tested adapter code per case. This
 [command gate](docs/OPEN-WORK.md#reviews-pins-and-acceptance-runs) used the published
 TLS `0d2f9d0`, ML-DSA `4bba3e0` and HTTP/1.1 `4f92740`.
@@ -194,6 +195,12 @@ completion's transcript, log and secrets while the engine stays running with wri
 open. HTTP/1.1 `4f92740` accounts for the unread suffix at a parse decision. Under
 its stream and acknowledgement conditions it proves one dispatch of the submitted
 request and one delivery of the response.
+
+Two later proofs are outside that gate. TLS `c80d9e9` accounts for the handshake
+records each side generates, including any bytes still queued at completion.
+ML-DSA `77090fa` includes the exact signing proof. The
+[revision history](docs/OPEN-WORK.md) distinguishes these standalone builds
+from the versions the launcher used.
 
 End-to-end composition remains a conditional paper argument. The driver still needs
 to establish those HTTP conditions over TLS on one connection and preserve the same

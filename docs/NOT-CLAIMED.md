@@ -8,7 +8,7 @@
   RFCs and port nothing, describe their own code in `docs/USAGE.md`. Examples:
   - the import of a malformed ML-KEM decapsulation key;
   - P-384's checks of a secret's validity;
-  - ML-DSA's rejection sampling and hint processing.
+  - ML-DSA's expanded-key check, rejection sampling and hint processing.
 
   Machine code was inspected only selectively, and no secret-tracking tool such as Valgrind was
   run.
@@ -32,23 +32,25 @@
 
 ## ML-DSA signing
 
-The [contracts at `4bba3e0`](CLAIMS.md#ml-dsa-and-the-composites) leave
-open whether signing accepts the twin's first successful candidate. This includes
-relating the norm test on w₀ − cs₂ to LowBits(w − cs₂) and establishing the
-bounds on cs₂ and high-part equality needed for the conditional MakeHint result.
-A well-formed encoding alone does not establish that the signature verifies.
+The [signers](CLAIMS.md#ml-dsa-and-the-composites) check the decoded s₁ and s₂
+coefficients before trying any candidate. FIPS 204 does not require that check.
+For keys it rejects, the library makes no claim about the signature the twin
+might produce. A well-formed signature alone does not establish that it verifies.
 
-The port can report `RejectionSamplingError` after 814 attempts. The twin allows
-2^64 attempts. The [retry lemma](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/docs/PROOFS.md#what-is-not-proved)
-splits the twin's own loop at a given attempt. Exhausting the port's budget does
-not imply that the twin exhausts its budget.
+The implementation stops after 814 attempts. The twin can still succeed in
+its remaining 2^64 − 814 attempts. The [proof](https://github.com/mikekelly/rattle-mldsa/blob/77090fabb5f802b8620b78996882753040fd51d3/docs/PROOFS.md#what-is-not-proved)
+gives neither a guarantee of success nor a probability bound. Reading the
+bounded twin against FIPS 204 still assumes the standard's unbounded loops
+finish within the twin's bounds.
 
 ## ACME composition
 
 The [TLS and HTTP/1.1 proofs](OPEN-WORK.md#tls-and-http-streams) concern runs of
-their own step contracts. They leave the outbound handshake queue, the concrete
-driver's event order and delivery on the same connection open. They do not change
-the assumptions or implication labels emitted at the CAT gate.
+their own step contracts. TLS accounts for acknowledged and queued handshake
+bytes at `c80d9e9`. Physical delivery, output discarded on failure, an exact
+twin of `step` and the concrete driver's event order on one connection remain
+outside that proof. These library results leave the assumptions and implication
+labels emitted at the CAT gate unchanged.
 
 ## Curve orders
 

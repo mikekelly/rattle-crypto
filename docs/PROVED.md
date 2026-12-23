@@ -38,7 +38,10 @@ has a specification in AnTT, called the twin:
 - It is checked against published test vectors by theorems that AnTT's kernel evaluates.
 
 The ML-KEM and ML-DSA twins bound the standards' unbounded loops by 2^64 steps, which those
-reviews document. The two hybrids and the composite instead specify the composition over their
+reviews document. The [ML-DSA signers](CLAIMS.md#ml-dsa-and-the-composites) impose
+a separate 814-attempt limit and a check on the expanded key.
+
+The two hybrids and the composite instead specify the composition over their
 components' results, in `specs/Lib.antt`, which `docs/DESIGN.md` reads against the RFC. RFC
 10024 publishes no hybrid vectors, so the hybrids are tested on vectors assembled from their
 components' and against OpenSSL; the composite is tested on RFC 10073's Appendix E vectors and

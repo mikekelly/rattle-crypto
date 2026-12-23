@@ -45,9 +45,11 @@ The initial ports left several gaps. The SHA-3 sponge proof followed the pilot. 
 the ML-KEM twin. P-384 and Ed448 proved the group laws that had been hypotheses. The
 composite adopted both proofs. ML-DSA gained proofs of many pieces of Verify.
 
-On 23 December the ML-DSA proof reached both public verification functions. The
-P-384 hybrid adopted the proved curve laws and established agreement of the ECDH
-bytes in an honest exchange with valid scalars. The composite proved that every
+On 23 December ML-DSA gained proofs of verification, both KeyGen outputs and
+the signing policy for both parameter sets. A later proof identified the exact
+signature under that policy and the 814-attempt limit. The P-384 hybrid
+adopted the proved curve laws and established agreement of the ECDH bytes
+in an honest exchange with valid scalars. The composite proved that every
 accepted ECPrivateKey is an encoder output. See [the revisions and remaining
 work](OPEN-WORK.md).
 

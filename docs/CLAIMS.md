@@ -89,7 +89,10 @@ strings of KeyGen_internal (Algorithm 6), independently of the initial buffers.
 This includes the zero tail if RejBoundedPoly exhausts its 2^64-byte budget.
 
 **Signing.** `sign` uses the supplied expanded key. `sign_from_seed` uses the
-signing key from KeyGen_internal. For either path the
+signing key from KeyGen_internal.
+[Every generated key passes](https://github.com/mikekelly/rattle-mldsa/blob/5e0d88b5c39bbae434aeb791908c11a0920e0ad0/docs/PROOFS.md#why-a-generated-signing-key-always-passes)
+the expanded-key check, so the invalid-key case below is possible only for a
+supplied expanded key. For either path the
 [public contracts](https://github.com/mikekelly/rattle-mldsa/blob/77090fabb5f802b8620b78996882753040fd51d3/docs/PROOFS.md#signing-from-a-key-or-seed)
 determine the outcome for the caller's message, context and randomness.
 Every error leaves the signature buffer all zero.

@@ -40,7 +40,7 @@ actually use.
   bounded FIPS 204 twin. After the context and expanded-key checks pass, both
   [signing paths](docs/CLAIMS.md#ml-dsa-and-the-composites) return the first accepted
   candidate's exact bytes or report that all 814 attempts failed. The twin can
-  keep trying.
+  keep trying. Every generated signing key passes the expanded-key check.
 - **All three composites** prove the message representative, layouts, classical halves
   and zero signature on failure. Their use of ML-DSA's results remains tested only.
 - **Interoperation:** differential tests run against OpenSSL 3.5 (Python's hashlib for the
@@ -177,10 +177,10 @@ It is split into reusable repositories, each with its own claims table and revie
 | [rattle-cat](https://github.com/mikekelly/rattle-cat) | The ACME state machine, the CA and enrolment drivers, and the acceptance launcher that checks each run's evidence |
 
 The launcher passed issuance, denial and recovery from a dropped finalize reply on
-127.0.0.1 at rattle-cat `0acbd2c` on 23 December. It checked 28, 19 and 22 items
+127.0.0.1 at rattle-cat `b16d102` on 23 December. It checked 28, 19 and 22 items
 respectively, with two socket observations from tested adapter code per case. This
 [command gate](docs/OPEN-WORK.md#reviews-pins-and-acceptance-runs) used the published
-TLS `0d2f9d0`, ML-DSA `4bba3e0` and HTTP/1.1 `4f92740`.
+TLS `567e629`, ML-DSA `5e0d88b` and HTTP/1.1 `4f92740`.
 The focused reviews and passing runs leave programme-wide conformance open.
 
 The ACME model proves twelve safety laws. The dispatcher now relates its history to the
@@ -190,17 +190,11 @@ JOSE ties JWS verification to the received signing input. TLS proves AES-GCM, th
 key schedule and record operations against their twins.
 
 The gate includes [the TLS and HTTP proofs](docs/OPEN-WORK.md#tls-and-http-streams).
-For both roles TLS `0d2f9d0` matches received handshake messages to the single
-completion's transcript, log and secrets while the engine stays running with writes
-open. HTTP/1.1 `4f92740` accounts for the unread suffix at a parse decision. Under
-its stream and acknowledgement conditions it proves one dispatch of the submitted
-request and one delivery of the response.
-
-Two later proofs are outside that gate. TLS `c80d9e9` accounts for the handshake
-records each side generates, including any bytes still queued at completion.
-ML-DSA `77090fa` includes the exact signing proof. The
-[revision history](docs/OPEN-WORK.md) distinguishes these standalone builds
-from the versions the launcher used.
+For both roles the TLS history matches the received and generated handshake
+records to one completion. CAT's owners supply the history and its byte counts.
+Given matched epochs, aligned records and the stated ciphertext and HTTP
+conditions, the peer proof identifies the submitted request and corresponding
+response. A final protected close may share the same input.
 
 End-to-end composition remains a conditional paper argument. The driver still needs
 to establish those HTTP conditions over TLS on one connection and preserve the same

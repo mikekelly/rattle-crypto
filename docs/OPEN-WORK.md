@@ -6,8 +6,8 @@ This 23 December 2026 index updates the [21 December snapshot](https://github.co
 of the roadmap merge. The tables link each claim to the revision that made it. A
 consumer's root `MODULE.bazel` decides the revisions for its whole build, even where an
 intermediate library pins a different version. The [command gate](#reviews-pins-and-acceptance-runs)
-at rattle-cat `0acbd2c` used TLS `0d2f9d0`, HTTP/1.1 `4f92740` and ML-DSA
-`4bba3e0`. It predates the outbound TLS and exact ML-DSA signing proofs below.
+at rattle-cat `b16d102` used TLS `567e629`, HTTP/1.1 `4f92740` and ML-DSA
+`5e0d88b`. Earlier gates used the pins recorded with each run.
 
 ## Library revisions
 
@@ -34,6 +34,12 @@ success and report exhaustion exactly when all 814 attempts fail. The
 the driver hash was unchanged from `4bba3e0`, and all 983 vector checks and
 1,050 OpenSSL interoperability checks passed.
 
+[The generated-key proof](https://github.com/mikekelly/rattle-mldsa/blob/5e0d88b5c39bbae434aeb791908c11a0920e0ad0/docs/PROOFS.md#why-a-generated-signing-key-always-passes)
+at `5e0d88b` excludes `InvalidSigningKey` from seed-based signing for every
+seed, including the error sampler's exhaustion case. All eight targets and
+both driver suites passed again. The exact signing suite now has 24 negative
+checks.
+
 For both parameter sets this establishes the library part of H-MLDSA-SIGN
 for a successful `sign_from_seed` with empty context. The
 [public contracts](CLAIMS.md#ml-dsa-and-the-composites) also cover the library
@@ -58,6 +64,7 @@ checks. All 43 mutation probes were rejected.
 | [rattle-http1 `0e55b8b`](https://github.com/mikekelly/rattle-http1/blob/0e55b8bf7c459f3cb4388f0f525e7a493b71baa3/docs/REVIEWS.md) | The review of `035478d` confirms response completion, loop and drained-client results. The state bound from `server_new` requires a date of at most 29 bytes. A new Close requires draining a previously nonempty queue. The converse of sendability remains open. |
 | [rattle-tls `c80d9e9`](https://github.com/mikekelly/rattle-tls/blob/c80d9e96d3d69cb56cf21a2c9b17c34d8b5b81f1/docs/CLAIMS.md) | For either role, the same completion witness accounts for received messages and generated records, including the queued suffix. Peer delivery and an exact twin of `step` remain open. |
 | [rattle-cat `0acbd2c`](https://github.com/mikekelly/rattle-cat/blob/0acbd2ca2434a641944081a0e81ca3e8ae558b2f/docs/CLAIMS.md) | The dispatcher preserves policy and isolates refusals. The HTTPS adapter preserves delivered bytes through completion filtering, carries the stopped-engine and monotone completion guarantees, and relates accepted sends to sealed HTTP prefixes while TLS stays running. I-5 through I-7 still rely on tested links across calls. |
+| [rattle-cat `41515eb`](https://github.com/mikekelly/rattle-cat/blob/41515eba242293ef4f282b914906dfc4054cb799/docs/PROOFS.md#f1-eleventh-round-connection-history) | Both TLS owners expose the history from construction. Matched epochs, correct framing, local acknowledgements and ciphertext delivery yield a conditional paired exchange. The actual Rust driver still has to establish those premises. |
 
 ### TLS and HTTP streams
 
@@ -142,6 +149,8 @@ adapter code. All external checks passed in each run (5, 3 and 4 respectively).
 | [23 December `7a95078`](https://github.com/mikekelly/rattle-cat/blob/7a950787720672963852f5cff30d10b5f2831150/MODULE.bazel) | 28/28 + 2/2 | 19/19 + 2/2 | 22/22 + 2/2 |
 | [23 December `99b1144`](https://github.com/mikekelly/rattle-cat/blob/99b114483035a9befa37219cd295e7624d93c6e8/MODULE.bazel) | 28/28 + 2/2 | 19/19 + 2/2 | 22/22 + 2/2 |
 | [23 December `0acbd2c`](https://github.com/mikekelly/rattle-cat/blob/0acbd2ca2434a641944081a0e81ca3e8ae558b2f/MODULE.bazel) | 28/28 + 2/2 | 19/19 + 2/2 | 22/22 + 2/2 |
+| [23 December `b16d102`](https://github.com/mikekelly/rattle-cat/blob/b16d10291760a6725951e493ef09ba11063e9b4c/MODULE.bazel) | 28/28 + 2/2 | 19/19 + 2/2 | 22/22 + 2/2 |
+| [23 December `41515eb`](https://github.com/mikekelly/rattle-cat/blob/41515eba242293ef4f282b914906dfc4054cb799/MODULE.bazel) | 28/28 + 2/2 | 19/19 + 2/2 | 22/22 + 2/2 |
 
 The [21 December run](https://github.com/mikekelly/rattle-cat/blob/7bac3af29dd147206498ecc2ccd4d36a6764db5d/docs/HANDOFF.md)
 moved the HTTPS observations into the checked counts. Only the two sockets remained
@@ -179,6 +188,12 @@ The driver must still establish those premises. The gate passed again at
 `0acbd2c` with identical executable hashes and counts. All six evidence
 records passed v3 validation.
 
+**Owned histories and exact signing.** The [14:04 UTC run](https://github.com/mikekelly/rattle-cat/blob/41515eba242293ef4f282b914906dfc4054cb799/docs/HANDOFF.md)
+at `b16d102` and the 14:06 UTC rerun at `41515eb` used TLS `567e629`,
+HTTP/1.1 `4f92740` and ML-DSA `5e0d88b`. Both runs passed with identical
+hashes and case counts. All six v3 records validated. These proofs preserve
+the emitted assumptions and implication labels.
+
 On authenticated routes the [dispatcher](https://github.com/mikekelly/rattle-cat/blob/7bac3af29dd147206498ecc2ccd4d36a6764db5d/app/dispatch/src/lib.rt#L1564-L1569)
 now sends a noncanonical target to the 404 handler before authentication. Routing itself
 is tested. The canonical-target check is proved.
@@ -186,13 +201,14 @@ is tested. The canonical-target check is proved.
 ### Open across repositories
 
 - **R-TLS-HIST** still needs an exact twin of `step`. TLS `c80d9e9` proves
-  outbound queue correspondence under the run conditions above. CAT `0acbd2c`
-  pins the earlier input proof. The driver still needs to establish the run
-  conditions for the actual connection.
+  outbound queue correspondence under the run conditions above. Both CAT
+  owners now prove one call history. Its completion must be running with
+  writes open to use the flight result.
 - **R-APP** needs the driver's actual event order in `app/https/src/conn.rs`. The
   driver must preserve the read and write invariants, account for TLS deliveries
-  before submit and those admitted or ignored afterwards, establish the acknowledged
-  prefix equations on one connection and link the response to the application.
+  before submit and those admitted or ignored afterwards, establish matched
+  epochs and framed ciphertext delivery on that connection and link the
+  chosen response to dispatch.
 - **R-POLICY** holds at the dispatcher. The driver's use of the same bootstrapped CA
   throughout its loop is still by inspection.
 - **Dispatcher history** still needs to associate each request with the dispatch that

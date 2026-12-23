@@ -2,7 +2,7 @@
 
 [Back to the index](../README.md) · [Published revisions and open work](OPEN-WORK.md)
 
-This summary covers the ten library repositories on 21 December 2026. Each library's own
+This summary covers the ten library repositories on 23 December 2026. Each library's own
 `docs/CLAIMS.md` at the linked revision gives the full contracts. [What "proved" means](PROVED.md)
 explains the evidence. In particular, the proofs relate the code to a specification in AnTT
 (the twin). The reading of that specification against the standard is reviewed.
@@ -43,11 +43,11 @@ precedence, zero outputs on failure and alert mappings are proved.
 - In X25519MLKEM768, `exchange` proves that keys generated in the exchange pass both
   ML-KEM checks. Each side succeeds unless its own X25519 result is all zero. The theorem
   gives each side's secret separately. Equality of the two is tested only.
-- In SecP384r1MLKEM1024, `honest-exchange` assumes P-384 accepts the secrets, produces the
-  expected public keys and both ECDHs succeed. `honest-agreement` assumes agreement of
-  both components. The projective P-384 clauses are unconditional. At the hybrid's P-384
-  pin `86aa436`, the affine clauses require `RcbLaws` and reading the window as SEC 1's
-  scalar multiplication also requires `GroupLaws`.
+- In SecP384r1MLKEM1024, all six affine clauses use the proved curve laws at P-384
+  `32cf158`. For an honest exchange with valid scalars and a 48-byte client private
+  scalar, `honest-affine` proves that all three calls succeed and both parties obtain
+  the same 48 ECDH bytes. The complete 80-byte secrets agree if ML-KEM decapsulation
+  recovers the encapsulated secret.
 
 Neither hybrid establishes unconditional agreement. In particular, ML-KEM allows a
 decryption failure.
@@ -70,34 +70,35 @@ remain open.
 
 ## ML-DSA and the composites
 
-**rattle-mldsa** proves parts of its implementation against the FIPS 204 twin for
-ML-DSA-65 and ML-DSA-87. Under the stated preconditions the proofs cover modular
-arithmetic, rounding, norm checks, pointwise products, both transforms, SHAKE and XOF
-squeezes, SampleInBall, RejNTTPoly and ExpandA.
-Verify's message representative μ, `compute_w_approx` and vector UseHint are proved.
-So are pkEncode, decoding t1, s1 and s2, and the signature codecs including hints.
+**rattle-mldsa** proves total Verify and Verify_internal for ML-DSA-65 and ML-DSA-87
+against the FIPS 204 twin. The public contracts cover every fixed-size verification key
+and signature and every byte message and context. `Ok` corresponds to true,
+`VerificationContextTooLongError` to ⊥ and every other error to false. SampleInBall
+and RejNTTPoly use the twin's 2^64-pass bound.
 
-- The norm checks compare the stored integers exactly. Their interpretation as the
-  twin's norm requires coefficients within ±(q − 1)/2. Signing's proved bounds are
-  wider. The signature encoder and hint decoder assume an initially zero hint section
-  or array, established by inspection.
-- The s1 and s2 range check is proved. Signing's use of the check is reviewed and tested.
+- The proof composes the arithmetic, both transforms, SHAKE, ExpandA, signature
+  decoding, norm checks, the message representative μ, `compute_w_approx` and UseHint.
+  Verification establishes the coefficient bounds of ±(q − 1)/2 needed for the
+  twin's norm and proves that the hint array starts at zero.
+- Signing's coefficient bounds are wider. The initial zeroing of the signature's
+  hint section is checked by inspection. Signing's use of the proved s1 and s2 range
+  check is reviewed and tested.
   MakeHint, RejBoundedPoly, ExpandMask and the complete signing-key codecs still lack
   functional contracts.
-- KeyGen, Sign and Verify as wholes are **tested only**, including byte-for-byte comparison
-  with OpenSSL for deterministic and hedged signing. SampleInBall and RejNTTPoly are total
-  with the twin's 2^64-pass bound. RejBoundedPoly remains unbounded. The eight public
-  functions are panic-free but have no termination proof.
+- KeyGen and Sign are panic-free. Their termination remains open and their agreement
+  with FIPS 204 as whole functions is **tested only**, including byte-for-byte comparison
+  with OpenSSL for deterministic and hedged signing.
 
 **rattle-composite-mldsa** proves, for calls that return, the message representative M′,
 pre-hash, key and signature layouts and classical computations for all three algorithms.
 The `affine` clauses use the proved curve laws at the two revisions above. The proofs
-cover the variable-length DER signature, reading back the 64-octet ECPrivateKey encoding,
-refusal of contexts longer than 255 octets and zero signatures on failure.
+cover the variable-length DER signature, refusal of contexts longer than 255 octets
+and zero signatures on failure. Both directions of the 64-octet ECPrivateKey encoding
+are proved. Reading an encoding recovers the scalar bytes, and re-encoding the bytes
+from any successful read reproduces the entire input.
 
-- Inspection and tests cover the converse, that the private-key reader accepts only
-  encoder outputs.
-- The contracts allow some ML-DSA values of the right sizes. The values and verdict
-  reaching the outputs correctly are **tested only**, on RFC 10073 Appendix E vectors
-  and against composites built from OpenSSL's primitives. The composite pins rattle-mldsa
-  at `f36032f`. Its own `public_key`, `sign` and `verify` have no termination proof.
+The contracts specify ML-DSA values of the right sizes without identifying the actual
+values. Correct propagation of ML-DSA results and verdicts is **tested only**, on RFC
+10073 Appendix E vectors and against composites built from OpenSSL's primitives. The
+composite pins rattle-mldsa at `f36032f`. Its own `public_key`, `sign` and `verify`
+have no termination proof.

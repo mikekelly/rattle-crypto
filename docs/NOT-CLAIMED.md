@@ -44,6 +44,7 @@ associativity, [r]B = [r mod L]B and B's order L. The full group order 4L is sti
 The twin uses RFC 8032 §5.2.7's verification equation with unreduced k. Its equivalence to
 Appendix A's equation for every decoded public point remains open.
 
-The composite uses those two revisions. The P-384 hybrid's [older pin](OPEN-WORK.md#library-revisions)
-still needs `RcbLaws` for the affine clauses and `GroupLaws` to read the window as SEC 1's
-scalar multiplication.
+The composite uses both revisions. The [P-384 hybrid](OPEN-WORK.md#library-revisions)
+also uses `32cf158`. Its ECDH success and agreement proof covers the public keys
+generated in an honest exchange with valid scalars. Agreement of the full hybrid
+secret still assumes ML-KEM recovery.

@@ -12,7 +12,7 @@ standard conformance and differential tests everywhere, and a claims table (`doc
 summarised in its README) that says exactly which claims are proved and which are only tested.
 This repository holds no code. It is the index, and an account of what was attempted and how.
 
-**Research code, 21 December 2026.** Nothing here has had a human cryptographic audit,
+**Research code, 23 December 2026.** Nothing here has had a human cryptographic audit,
 and constant-time execution is not proved anywhere. The [published revisions and open
 work](docs/OPEN-WORK.md) distinguish each library's results from the versions its consumers
 actually use.
@@ -33,12 +33,13 @@ actually use.
   the classical computations, layouts and zero outputs on failure. All exchange functions
   are total. Neither hybrid proves unconditional equality of the two parties' secrets.
 - **P-384 and Ed448** meet their affine specifications without group-law hypotheses.
-  The composite signatures use both proofs. The P-384 hybrid still builds against an
-  earlier P-384 whose affine clauses require `RcbLaws`.
-- **ML-DSA** has proofs for both transforms, the SHAKE wrappers, Verify's samplers
-  and other parts of FIPS 204. KeyGen, Sign and Verify as wholes remain tested only.
-  All three composites prove the message representative, layouts, classical halves and
-  zero signature on failure. Their use of ML-DSA's results remains tested only.
+  The composites use both proofs. For honest peers with valid P-384 scalars,
+  SecP384r1MLKEM1024 proves agreement of the ECDH bytes. Agreement of the full secret
+  still depends on ML-KEM recovery.
+- **ML-DSA-65 and ML-DSA-87** have total Verify proofs against the bounded FIPS 204 twin.
+  KeyGen and Sign as wholes remain tested only. All three composites prove the message
+  representative, layouts, classical halves and zero signature on failure. Their use of
+  ML-DSA's results remains tested only.
 - **Interoperation:** differential tests run against OpenSSL 3.5 (Python's hashlib for the
   hashes), byte for byte where both sides are deterministic, alongside NIST ACVP and CAVP
   vectors, Wycheproof, C2SP CCTV and the RFCs' own vectors.
@@ -54,8 +55,9 @@ each repository's own claims table is authoritative.
 The effort began as a measurement of how fast verified Rust cryptography can be ported to
 Rattle while keeping its guarantees. The clearest comparison is between ML-KEM and ML-DSA.
 Both have checked known answers for their specifications. ML-KEM now also has a proof from
-each public operation to that specification. For ML-DSA, even with both transforms and
-the samplers used in Verify proved, the composition inside `verify_internal` is still open.
+each public operation to that specification. For ML-DSA the proof now reaches both
+public verification functions. The key generation and signing functions still lack
+that guarantee.
 
 Each repository also plants bugs in its code and its specifications, to show what the proofs and
 the tests each catch. Some planted bugs are caught by the proofs and by no test.
@@ -126,11 +128,11 @@ graph LR
 
 The root `MODULE.bazel` chooses the pins for a build's whole dependency graph. The six
 crypto repositories that pin rattle-sha3 all use `74185fa`, with the sponge proof. Both
-hybrids pin rattle-mlkem at `fbf0383`. The P-384 hybrid uses rattle-p384 at `86aa436`,
-where the curve laws are hypotheses. The composite uses rattle-p384 at `32cf158` and
-rattle-ed448 at `b549616`, where the laws are theorems, but rattle-mldsa at `f36032f`,
-before the new proofs of Verify's components. [Published revisions and open work](docs/OPEN-WORK.md)
-lists the commits behind the claims and the older pins in the ACME build.
+hybrids pin rattle-mlkem at `fbf0383`. The P-384 hybrid and composite use rattle-p384
+at `32cf158`, with the proved curve laws. The composite also uses rattle-ed448 at
+`b549616` and rattle-mldsa at `f36032f`, before the Verify proof.
+[Published revisions and open work](docs/OPEN-WORK.md) lists the commits behind the
+claims and the pins in the ACME build.
 
 [What each repository proves, in brief](docs/CLAIMS.md) summarises the claims of all ten. Each
 repository's own `docs/CLAIMS.md` has its full claims table, which is authoritative where that
@@ -172,11 +174,11 @@ It is split into reusable repositories, each with its own claims table and revie
 | [rattle-cat](https://github.com/mikekelly/rattle-cat) | The ACME state machine, the CA and enrolment drivers, and the acceptance launcher that checks each run's evidence |
 
 The launcher passed issuance, denial and recovery from a dropped finalize reply on
-127.0.0.1 at rattle-cat `4104c40`. It checked 28, 19 and 22 items respectively, with two
-socket observations from tested adapter code per case. The next two commits through
-`7bac3af` changed documentation only. The gate used earlier versions of TLS, PKI, JOSE,
-ML-KEM and the hybrid. See [the two gate runs and the revisions the reviews
-read](docs/OPEN-WORK.md#reviews-pins-and-acceptance-runs).
+127.0.0.1 at rattle-cat `7a95078` on 23 December. It checked 28, 19 and 22 items
+respectively, with two socket observations from tested adapter code per case. This
+[command gate](docs/OPEN-WORK.md#reviews-pins-and-acceptance-runs) used the published
+TLS `5427985` and ML-DSA `eac8947` after separate compatibility checks.
+The focused reviews and passing runs leave programme-wide conformance open.
 
 The ACME model proves twelve safety laws. The dispatcher now relates its history to the
 model, preserves the launch-selected policy and ties a certificate response to its owner
@@ -184,11 +186,14 @@ and committed chain. HTTP/1.1 proves response completion and the adapter loop in
 At their own published heads, PKI relates issuance to validation and JOSE ties JWS
 verification to the received signing input, for calls that return. TLS proves AES-GCM,
 the key schedule and record operations against their twins, and client and server
-histories over runs of its step contract.
+histories over runs of its step contract. At `5427985`, TLS also accounts for the
+handshake records consumed through completion while the engine stays running with
+writes open.
 
-End-to-end composition remains a conditional paper argument. The handshake records still
-need to be tied to the transcript, the application's bytes to the HTTP exchange, and the
-driver loop to the bootstrapped dispatcher. The account-key association is also
+End-to-end composition remains a conditional paper argument. The received handshake
+segments still need to match the fields of the completion witness, the application's
+bytes need to match the HTTP exchange, and the driver loop must preserve the same
+bootstrapped dispatcher. The account-key association is also
 [open across repositories](docs/OPEN-WORK.md#open-across-repositories).
 
 ## What "proved" means here

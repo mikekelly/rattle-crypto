@@ -43,8 +43,12 @@ revisions. Later changes need their own review.
 The initial ports left several gaps. The SHA-3 sponge proof followed the pilot. On
 21 December the ML-KEM public operations and the two hybrids gained contracts against
 the ML-KEM twin. P-384 and Ed448 proved the group laws that had been hypotheses. The
-composite now uses both proofs, while the P-384 hybrid still pins an earlier revision.
-The ML-DSA port gained proofs of many pieces of Verify, with their composition still
-open. See [the revisions and remaining work](OPEN-WORK.md).
+composite adopted both proofs. ML-DSA gained proofs of many pieces of Verify.
+
+On 23 December the ML-DSA proof reached both public verification functions. The
+P-384 hybrid adopted the proved curve laws and established agreement of the ECDH
+bytes in an honest exchange with valid scalars. The composite proved that every
+accepted ECPrivateKey is an encoder output. See [the revisions and remaining
+work](OPEN-WORK.md).
 
 Issues and corrections are welcome on the individual repositories.

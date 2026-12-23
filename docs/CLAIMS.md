@@ -80,12 +80,12 @@ and RejNTTPoly use the twin's 2^64-pass bound.
 The proof composes the arithmetic, both transforms, SHAKE, ExpandA, signature
 decoding, norm checks, the message representative μ, `compute_w_approx` and UseHint.
 Verification establishes the coefficient bounds of ±(q − 1)/2 needed for the
-twin's norm and proves that the hint array starts at zero. At this CAT pin,
-whole-function agreement for KeyGen and Sign is tested only.
+twin's norm and proves that the hint array starts at zero. At the earlier CAT pin `eac8947`,
+whole-function agreement for KeyGen and Sign was tested only.
 
-**Pending ML-DSA contracts.** [`4bba3e0`](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/docs/CLAIMS.md)
-adds the following contracts for both sets. Linked build and test evidence for this
-revision is pending.
+**Key generation and signing.** [`4bba3e0`](https://github.com/mikekelly/rattle-mldsa/blob/4bba3e01f55173e9b1780b80059f7ec7afe050ac/docs/CLAIMS.md)
+passed the linked driver verdict and both test suites. The following
+contracts hold for both parameter sets.
 
 - For every 32-byte seed, `generate_key_pair` writes both byte strings of the bounded
   KeyGen_internal twin (Algorithm 6), independently of the initial buffers. This includes

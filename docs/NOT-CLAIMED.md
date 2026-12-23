@@ -32,7 +32,7 @@
 
 ## ML-DSA signing
 
-The [pending contracts at `4bba3e0`](CLAIMS.md#ml-dsa-and-the-composites) leave
+The [contracts at `4bba3e0`](CLAIMS.md#ml-dsa-and-the-composites) leave
 open whether signing accepts the twin's first successful candidate. This includes
 relating the norm test on w₀ − cs₂ to LowBits(w − cs₂) and establishing the
 bounds on cs₂ and high-part equality needed for the conditional MakeHint result.
@@ -45,7 +45,7 @@ not imply that the twin exhausts its budget.
 
 ## ACME composition
 
-The [TLS and HTTP/1.1 proofs](OPEN-WORK.md#after-the-cat-gate) concern runs of
+The [TLS and HTTP/1.1 proofs](OPEN-WORK.md#tls-and-http-streams) concern runs of
 their own step contracts. They leave the outbound handshake queue, the concrete
 driver's event order and delivery on the same connection open. They do not change
 the assumptions or implication labels emitted at the CAT gate.

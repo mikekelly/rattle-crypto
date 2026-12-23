@@ -37,7 +37,7 @@ actually use.
   SecP384r1MLKEM1024 proves agreement of the ECDH bytes. Agreement of the full secret
   still depends on ML-KEM recovery.
 - **ML-DSA-65 and ML-DSA-87** have total Verify proofs against the bounded FIPS 204 twin.
-  The [pending ML-DSA revision](docs/CLAIMS.md#ml-dsa-and-the-composites) specifies
+  The [ML-DSA contracts](docs/CLAIMS.md#ml-dsa-and-the-composites) also prove
   both KeyGen outputs, signing errors and the form of successful signatures. Agreement
   with Sign as a whole remains open.
 - **All three composites** prove the message representative, layouts, classical halves
@@ -58,7 +58,7 @@ The effort began as a measurement of how fast verified Rust cryptography can be 
 Rattle while keeping its guarantees. The clearest comparison is between ML-KEM and ML-DSA.
 Both have checked known answers for their specifications. ML-KEM now also has a proof from
 each public operation to that specification. For ML-DSA, the published Verify proof
-covers both parameter sets. The pending KeyGen contract identifies both keys for
+covers both parameter sets. The KeyGen proof identifies both keys for
 each seed. The signing contract leaves open which candidate the signer accepts.
 
 Each repository also plants bugs in its code and its specifications, to show what the proofs and
@@ -176,11 +176,10 @@ It is split into reusable repositories, each with its own claims table and revie
 | [rattle-cat](https://github.com/mikekelly/rattle-cat) | The ACME state machine, the CA and enrolment drivers, and the acceptance launcher that checks each run's evidence |
 
 The launcher passed issuance, denial and recovery from a dropped finalize reply on
-127.0.0.1 at rattle-cat `7a95078` on 23 December. It checked 28, 19 and 22 items
+127.0.0.1 at rattle-cat `99b1144` on 23 December. It checked 28, 19 and 22 items
 respectively, with two socket observations from tested adapter code per case. This
 [command gate](docs/OPEN-WORK.md#reviews-pins-and-acceptance-runs) used the published
-TLS `5427985` and ML-DSA `eac8947` after separate compatibility checks. It kept
-HTTP/1.1 at `035478d`.
+TLS `0d2f9d0`, ML-DSA `4bba3e0` and HTTP/1.1 `4f92740`.
 The focused reviews and passing runs leave programme-wide conformance open.
 
 The ACME model proves twelve safety laws. The dispatcher now relates its history to the
@@ -189,7 +188,7 @@ and committed chain. For calls that return, PKI relates issuance to validation a
 JOSE ties JWS verification to the received signing input. TLS proves AES-GCM, the
 key schedule and record operations against their twins.
 
-Two [later proofs](docs/OPEN-WORK.md#after-the-cat-gate) go beyond the gate's pins.
+The gate includes [the TLS and HTTP proofs](docs/OPEN-WORK.md#tls-and-http-streams).
 For both roles TLS `0d2f9d0` matches received handshake messages to the single
 completion's transcript, log and secrets while the engine stays running with writes
 open. HTTP/1.1 `4f92740` accounts for the unread suffix at a parse decision. Under
